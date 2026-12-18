@@ -1,0 +1,33 @@
+{
+  "title": "CSD: Clustering Stability-Accuracy Discordance in High-Dimensional Biomedical Data",
+  "version": "1.0.0-rc2",
+  "upload_type": "software",
+  "license": "MIT",
+  "description": "Reproducible research code, saved-evidence reconstruction tools, and documentation for an empirical analysis of resampling stability and external-label alignment in high-dimensional biomedical clustering.",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Akash Kundu",
+      "affiliation": "Techno India University",
+      "orcid": "0009-0003-8246-7316"
+    },
+    {
+      "name": "Kalyan Kumar Das",
+      "affiliation": "Techno India University",
+      "orcid": "0009-0004-8333-8900"
+    },
+    {
+      "name": "Anirban Mukhopadhyay",
+      "affiliation": "University of Kalyani",
+      "orcid": "0000-0001-8128-3521"
+    }
+  ],
+  "keywords": [
+    "clustering",
+    "consensus clustering",
+    "clustering stability",
+    "high-dimensional data",
+    "biomedical cohorts",
+    "reproducible research"
+  ]
+}

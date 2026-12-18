@@ -1,0 +1,11 @@
+Open-source research software, algorithmic implementations, unit tests, and independent arithmetic recomputation scripts are available under the MIT License at:  
+`https://github.com/AkashKundu114/clustering-stability-discordance`  
+
+Software releases are archived on Zenodo at:  
+`https://doi.org/10.5281/zenodo.23891237`  
+
+Reviewers can reproduce all reported cell metrics directly from acquired evidence packages in under 50 seconds on a standard laptop using:  
+- `python reproduction/scripts/recompute_saved_stability.py`  
+- `python reproduction/scripts/recompute_benchmark_scores.py`  
+
+---

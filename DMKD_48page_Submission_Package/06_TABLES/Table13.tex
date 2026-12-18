@@ -1,0 +1,21 @@
+\begin{table*}[!t]
+\caption{Inferential framework and hypothesis testing parameters used across benchmark evaluations.}
+
+\label{tab:statistical_params}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Testing Dimension} & \textbf{Configuration / Setting} & \textbf{Methodological Standard} \\
+\midrule
+Null Rejection Threshold & Two-sided $\alpha = 0.05$ & Fixed criterion for hypothesis rejection \\
+Family-Wise Error Control & Holm--Bonferroni step-down & Guarantees strong FWER control across benchmark comparisons \\
+Clustered Bootstrap & $B = 10{,}000$ iterations & Dataset-level resamples accounting for cross-cohort variance \\
+Omnibus Rank Test & Friedman test (average ranks for ties) & Non-parametric test for global equivalence across methods \\
+Critical Difference Distance & Nemenyi post-hoc ($CD = \TrueNemenyiCD$) & Pairwise threshold distinguishing rank differences \\
+Directional Effect Size & Vargha--Delaney $A_{12} \in [0, 1]$ & Empirical probability that GAC outperforms matched baseline \\
+Distributional Goodness-of-Fit & Shapiro--Wilk test on ARI scores & Verifies score non-normality requiring rank-based testing \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

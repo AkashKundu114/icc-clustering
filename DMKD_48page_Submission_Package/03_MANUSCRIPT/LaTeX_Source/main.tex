@@ -1,0 +1,684 @@
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+\raggedbottom
+
+\usepackage{graphicx}
+\makeatletter
+\providecommand\@mpargs{}
+\makeatother
+
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{mathrsfs}
+\usepackage[title]{appendix}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{manyfoot}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{subfig}
+\usepackage{needspace}
+\providecommand{\burl}[1]{\url{#1}}
+
+\theoremstyle{thmstyleone}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\theoremstyle{thmstyletwo}
+\newtheorem{example}{Example}
+\newtheorem{remark}{Remark}
+
+\theoremstyle{thmstylethree}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+
+\input{numbers.tex}
+\hypersetup{
+  pdftitle={Stability, Accuracy, and Feature-Gated Bipartite Consensus Under Noise},
+  pdfkeywords={cluster stability, ensemble learning, consensus clustering, high-dimensional noisy data, bipartite anchor graphs, feature gating, subsample stability, null control.}
+}
+
+
+\raggedbottom
+
+\gdef\orcidlogo{\unskip\hspace{2pt}\raisebox{-0.1ex}{\includegraphics[height=1.3ex]{Orcidlogo}}\hspace{1pt}}
+
+\begin{document}
+
+\title[Feature-Gated Bipartite Consensus Under Noise]{Stability, Accuracy, and Feature-Gated Bipartite Consensus Under Noise}
+
+\author*[1]{\fnm{Kalyan Kumar} \sur{Das}\orcid{https://orcid.org/0009-0004-8333-8900}}\email{kalyan.biltu@gmail.com}
+
+\author[1]{\fnm{Akash} \sur{Kundu}\orcid{https://orcid.org/0009-0003-8246-7316}}\email{akashkundu1152@gmail.com}
+
+\author[2]{\fnm{Anirban} \sur{Mukhopadhyay}\orcid{https://orcid.org/0000-0001-8128-3521}}\email{anirban@klyuniv.ac.in}
+
+\affil*[1]{\orgdiv{Department of Computer Science and Engineering}, \orgname{Techno India University}, \orgaddress{\street{Sector V}, \city{Kolkata}, \state{West Bengal}, \country{India}}}
+
+\affil[2]{\orgdiv{Department of Computer Science and Engineering}, \orgname{University of Kalyani}, \orgaddress{\city{Kalyani, Nadia}, \state{West Bengal}, \country{India}}}
+
+\abstract{Subsample stability is widely assumed to indicate clustering reliability, yet in high-dimensional biomedical regimes where features $D$ far exceed samples $N$ ($D \gg N$), empirical evidence linking resampling stability to external reference accuracy remains scarce. We investigate stability--accuracy discordance across six high-dimensional biomedical cohorts (feature-to-sample ratio $D/N > 20$, 30 stratified 80\% subsamples across 12 methods, 62{,}640 pairwise evaluations across real and column-permuted null modes, and 2{,}160 external ARI measurements) using null controls and a post-hoc non-degeneracy screen (Rule~i'). On these cohorts, three of twelve comparative algorithms (FCAG, FCM, FastMVC) exhibit persistent non-degenerate discordance across three cohorts each (mean stability $0.684$, mean external accuracy $-0.003$). Unconditionally across all 72 evaluated cells (the primary benchmark estimate), fresh grand mean stability is $0.510$ and external accuracy is $0.053$ (mean gap $+0.457$, median $+0.442$). On the outcome-selected subset of 18 cells meeting both discordance (Rule~i) and non-degeneracy (Rule~i'), fresh re-execution yields descriptive mean stability $0.719$ and external accuracy $0.004$ (gap $+0.715$), showing reproducibility does not guarantee recovering diagnostic labels. Using Gated Anchor Consensus (GAC) as an experimental attribution vehicle, we find that random feature gating and anchor graph compression alone do not improve accuracy, whereas marginal bimodality gating (BGSS) provides selective gains on signal-rich cohorts (Leukemia, SRBCT) but fails on diffuse manifolds (Prostate, CNS). On an exploratory 13-dataset historical baseline (3{,}000 assembled score records from 1{,}430 planned fits), omnibus rank differences are statistically undetectable (Friedman $p = 0.40$). We conclude that clustering stability should routinely be reported with null-calibrated controls and non-degeneracy audits.}
+
+\keywords{Cluster stability, Consensus clustering, Ensemble learning, Bipartite anchor graphs, Feature gating}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Subsample stability is routinely used as evidence that a clustering is reliable, and consensus clustering is widely assumed to protect against noise and poor initialization~\citep{fred2005combining}. This assumption is weakest when the number of features $D$ far exceeds the number of samples $N$, as in genomic cohorts, where distance concentration removes contrast between points~\citep{beyer1999nearest} and base clusterers can fit chance structure in uninformative coordinates. Because independent runs share the same noise realization, they may repeatedly converge to the same arbitrary partition, producing high stability without correctness. Earlier work has cautioned that consensus procedures can suggest structure in null data~\citep{senbabaoglu2014critical}, but the extent of this discordance on real high-dimensional cohorts, and which algorithmic components help, have not been quantified under controlled conditions. We address both questions. First, while isotropic simulations establish that clustering accuracy collapses as noise dimensions grow (with subsample stability collapsing alongside it), our evidence for stability--accuracy discordance rests on the real biomedical cohorts. There, we evaluate six high-dimensional datasets using column-permuted null controls and a non-degeneracy criterion added post hoc (Section~\ref{sec:setup_params}) to exclude trivial partitions. Second, we examine which components of a feature-gated bipartite anchor ensemble (GAC) recover signal, and where each fails. Our results show that high subsample stability does not imply correctness on these cohorts, that random feature gating and anchor-graph compression each fail to improve accuracy on their own, and that the observed benefit of marginal bimodality gating depends on consensus type (with the dense arm confounded by a degenerate Leukemia result) and requires informative coordinates to be detectably multimodal.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/Fig1.png}
+\caption{Conceptual framework of high-dimensional cluster geometry collapse and the four-stage GAC workflow.}
+\label{fig:conceptual_overview}
+\end{figure*}
+
+To evaluate what mechanisms recover signal under these conditions, we study \textbf{Gated Anchor Consensus (GAC)} (Fig.~\ref{fig:conceptual_overview}) as an experimental vehicle coupling linear-time marginal screening (BGSS), random-subspace ensembling, and bipartite anchor graphs. Figure~\ref{fig:conceptual_overview} illustrates this geometric progression: (a) ground-truth cluster geometry in a low-dimensional signal subspace ($d=2$); (b) geometric collapse and loss of pairwise contrast when submerged in high-dimensional distractor noise ($D=2{,}000$), where distance concentration erases cluster separation; (c) unsupervised marginal feature screening (BGSS) separating bimodal signal coordinates from unimodal background noise; and (d) inductive query mapping assigning unseen observations in $O(K \cdot |\mathcal{F}_{\text{active}}|)$ time without consensus graph recomputation (formalized in Section~\ref{sec:methodology} and Algorithm~\ref{alg:iccv2}):
+\begin{itemize}
+ \item \textbf{Bimodality-Gated Subspace Selection (BGSS):} An unsupervised linear-time $O(ND)$ feature filter that ranks dimensions via the finite-sample Bimodality Coefficient (traditionally attributed to Warren Sarle; see~\cite{pfister2013good}), filtering continuous unimodal noise coordinates prior to base clustering.
+ \item \textbf{Bipartite Anchor Graph Consensus:} A graph compression scheme that builds a rectangular matrix $B \in [0, 1]^{N \times L}$ against $L \ll N$ landmarks, shrinking consensus memory from $O(N^2)$ to $O(NL)$ and solving the generalized eigenproblem on a compact $L \times L$ anchor affinity kernel.
+ \item \textbf{Stability-Weighted Active Centroid Projection:} A closed-form inductive mapping operator assigning unseen observations in $O(K \cdot |\mathcal{F}_{\text{active}}|)$ operations using determinacy-weighted centroids in the gated feature space.
+\end{itemize}
+
+This paper makes the following contributions:
+\begin{enumerate}
+ \item \textbf{A systematic characterization of stability--accuracy discordance.} On six biomedical cohorts ($D/N > 20$; 30 stratified $80\%$ subsamples, 435 pairs), we show that several methods reproduce the same partition under resampling while that partition has near-zero agreement with reference labels ($\text{ARI} \le 0.05$). Three of twelve methods (FCAG~\citep{nie2024fast}, FCM~\citep{bezdek1981pattern}, FastMVC~\citep{huang2023fastmvc}) meet a post-hoc non-degeneracy screen on three cohorts each; across those nine exploratory cells, mean stability is $0.684$, mean accuracy is $-0.003$, and column-permuted null stability is $\approx 0.01$, confirming that observed subsample stability is not a permutation artifact, though this structure does not align with diagnostic reference classes. Unconditionally across all 72 evaluated cells (the primary benchmark estimate), the unconstrained fresh mean stability is $0.510$, mean accuracy is $0.053$, and mean gap is $+0.457$ (median $+0.442$; compared to historical mean gap $+0.464$, median $+0.448$, and $+0.485$ across the 60 non-degenerate cells). On the outcome-selected subset of 18 cells that are both discordant (Rule~i) and non-degenerate (Rule~i'), fresh execution yields a descriptive mean stability of $0.719$, mean accuracy of $0.004$, and mean gap of $+0.715$. The non-degeneracy criterion was added after the original analysis plan and we report results with and without it. Simulations with isotropic noise establish the accompanying accuracy collapse; seed-to-seed agreement is uninformative for deterministic solvers and is not used as evidence of discordance.
+
+ \item \textbf{A controlled decomposition of what recovers signal.} Using GAC as an experimental vehicle, we cross gating (none, random, BGSS) with consensus type (dense, bipartite). Neither bipartite consensus alone ($0.046$ vs. $0.037$) nor random gating ($0.046$ dense, $0.047$ bipartite) improves materially on ambient consensus. BGSS raises ARI to $0.217$ under bipartite consensus ($+0.169$ over matched random gating, 95\% CI $[+0.036, +0.310]$, Wilcoxon $p = 0.031$ uncorrected for the three comparisons, $n = 6$) but only to $0.077$ under dense consensus ($+0.031$, CI $[-0.062, +0.149]$), where performance is dragged down by a degenerate Leukemia result. The gain is concentrated in Leukemia ($+0.398$) and SRBCT ($+0.447$), and determinacy-based anchors add nothing measurable ($\Delta = +0.019$, 95\% CI $[-0.040, +0.082]$).
+
+\item \textbf{A boundary analysis with negative results.} Across 13 benchmarks (3,000 assembled historical score records, corresponding to 1,430 unique planned model fits), omnibus rank differences among the twelve methods are not statistically significant (descriptive Friedman $p = 0.40$). GAC's gains are concentrated in Leukemia ($0.600$) and SRBCT ($0.546$) and do not extend to cohorts without detectable marginal multimodality (Prostate, CNS), non-linear parity structure (Madelon), sparse count data, or large-$K$ problems. We relate each failure to the assumptions behind marginal bimodality screening.
+
+ \item \textbf{Operational guidelines and open replication.} Partition stability alone proves nothing about cluster accuracy; researchers must always benchmark against column-shuffled null controls and inspect balance metrics. Structurally, our bipartite formulation shrinks consensus memory by 99.6\% at $N = 10^4$, avoiding the quadratic footprint of full co-association matrices. All pipeline scripts, raw subsample logs, and download hooks are packaged in an open repository for complete independent audits.
+\end{enumerate}
+
+The rest of this paper proceeds as follows. Section~\ref{sec:related} covers prior literature spanning consensus learning, metric concentration, and bipartite graphs. In Section~\ref{sec:falsification}, we test whether subsample reproducibility implies true class recovery, using synthetic runs and six clinical cohorts to document the stability--accuracy disconnect. Section~\ref{sec:methodology} presents the GAC pipeline (Algorithm~\ref{alg:iccv2}) alongside its asymptotic scaling bounds. Section~\ref{sec:setup} lays out our benchmarking protocol, non-degeneracy criteria, and bootstrap testing setups. Section~\ref{sec:evaluation} analyzes multi-domain benchmark performance and computational timings across thirteen datasets. Section~\ref{sec:ablation} isolates the contribution of each modular component and checks feature overlap against supervised oncological gene sets. Section~\ref{sec:discussion} translates our findings into practical recommendations, and Section~\ref{sec:conclusion} concludes.
+
+
+\section{Related Work}\label{sec:related}
+
+\subsection{Stability, Consensus, and Their Limits}\label{sec:rel_stability}
+
+Unsupervised clustering lacks ground truth, so practitioners rely heavily on subsampling stability as a sanity check. Under the evidence accumulation model introduced by \citet{fred2005combining}, base clusterings are combined into an $N \times N$ co-association matrix on the premise that repeated averaging cancels out stochastic run-to-run errors. Building on this idea, consensus frameworks~\citep{monti2003consensus} perturb samples via subsampling or bootstrapping, presuming that genuine latent groups emerge consistently across resampled slices. A substantial literature expands this foundation through doubly stochastic normalization~\citep{cai2025spectral}, self-weighted graph learning~\citep{yang2025autoweighted}, hypergraph $p$-Laplacians with selective feature filtering~\citep{hu2024multiview}, and deep generative or active ensemble formulations~\citep{patron2026codac,chen2025ccegan}. Similarly, core-halo frameworks~\citep{li2019clustering} use sample-level stability scores to discard unstable boundary instances, while neural architectures including Deep Embedded Clustering (DEC)~\citep{xie2016unsupervised} and co-regularized deep models~\citep{wang2025coregularized} optimize cluster allocations directly in learned representation spaces.
+
+Yet reproducibility is not truth. A decade ago, \citet{senbabaoglu2014critical} demonstrated that standard consensus pipelines draw crisp, convincing consensus matrices and step-like cumulative distribution curves out of completely unimodal Gaussian noise. Recent work confirms that nuisance coordinates severely distort clustering geometry~\citep{wani2024comprehensive}. When applied to high-dimensional biomedical arrays, unsupervised models often track technical batch artifacts rather than underlying biology~\citep{jahanian2026highdim}, prompting \citet{wang2026deep_jasa} to urge routine comparison against permuted null baselines. Even so, these caveats are largely discussed through synthetic toys or theoretical remarks; systematic tallies of stability--accuracy disconnects on actual patient cohorts remain surprisingly rare. Section~\ref{sec:falsification} supplies this empirical baseline through null calibrations, explicit checks against trivial cluster collapse, and cluster-bootstrap intervals.
+
+\subsection{High-Dimensional Geometry and Feature Selection}\label{sec:rel_geometry}
+
+In high-dimensional settings where $D \gg N$, Euclidean distance concentration flattens pairwise ratios~\citep{deng2023adaptive}. Spectral and centroid-based algorithms lose the margin contrasts they require. While theoretical bounds for subspace recovery often assume that informative signal scales with ambient dimension~\citep{zhang2024optimal}, real clinical transcriptomes typically contain only a few dozen informative markers buried under tens of thousands of uninformative probes. Drawing random feature projections can diversify an ensemble~\citep{he2025subspace}, but when distractor dimensions dominate, random draws pick almost entirely uninformative coordinates, forcing base clusterers to fit chance noise. Standard remedies turn to unsupervised feature selection. Sparse K-Means~\citep{witten2010framework} regularizes feature weights with an $L_1$ penalty, variational architectures train soft coordinate gates~\citep{shaham2022deep}, CoHiRF~\citep{belucci2025cohirf} combines random subspaces with hierarchical consensus, and anchor networks~\citep{fu2025anchor} construct multi-view embeddings. Here, we examine whether a fast univariate heuristic, Sarle's Bimodality Coefficient, can filter uninformative noise before consensus aggregation, testing its exact boundary conditions across diverse cohorts.
+
+\subsection{Anchor-Graph and Bipartite Consensus}\label{sec:rel_anchor}
+
+Anchor-based methods avoid the $O(N^2)$ co-association matrix by relating $N$ samples to $L \ll N$ landmarks. Fast Clustering with Anchor Guidance (FCAG)~\citep{nie2024fast} is the representative approach, and the literature has since grown to cover dynamic, outlier-robust, and constrained Laplacian rank models~\citep{xu2026dynamic,ma2025large,gao2026consistency}, structured bipartite learning~\citep{zhang2025structured,wang2024structured}, bipartite factorization and fast solvers~\citep{tkde2026fast,ma2025fast,zhang2025anchor,xie2025fast,lei2024anchor}, multi-view and tensor variants~\citep{fettal2026scalable,ren2026multiview,song2026enhanced,ou2024anchor,zhao2024multiview,fan2026robust}, and landmark selection for large or imbalanced data~\citep{guo2026consensus,kong2026adaptive,li2026rfag,feng2024adaptive}. These methods are designed for scalability, and most operate in the ambient feature space, so they inherit the metric concentration described above. We use a bipartite anchor graph as one component of a controlled pipeline, and we do not claim a new anchor-graph algorithm.
+
+\subsection{Out-of-Sample Extension}\label{sec:rel_inductive}
+
+Consensus graph clustering is transductive by design: assigning a new query vector $\mathbf{x}^*$ requires rebuilding and resolving the $N$-sample graph. Standard out-of-sample workarounds include Nystr\"om extensions, training external supervised classifiers on consensus pseudo-labels, or deriving closed-form bipartite projection formulas~\citep{wang2026normalized}. \citet{zhou2024comprehensive} provide a systematic survey of inductive graph clustering trade-offs. In Section~\ref{sec:evaluation}, we benchmark an explicit landmark centroid projection against these alternatives, evaluating both speed and test-set fidelity.
+
+Table~\ref{tab:taxonomy_comparison} details the comparative characteristics of each evaluated algorithm, emphasizing their architectural strategies for managing high-dimensional noise.
+
+\input{gen/Table1.tex}
+
+
+\section{Empirical Falsification of Cluster Resampling Stability}\label{sec:falsification}
+
+Subsampling stability is high, does that imply the existence of a biologically meaningful clustering solution? It is a common practice in exploratory analysis to interpret stable clusters as an indicator of true substructure. The general intuition behind this idea is that ensemble averaging eliminates the noise component. However, in cases where the number of features greatly exceeds the number of observations ($D \gg N$), this assumption is no longer valid. Most proofs for ensemble convergence are predicated on large $N$ and good margin separation, which is not generally the case for clinical high-throughput data. Here, we evaluate this premise empirically across controlled isotropic simulations and six clinical cancer cohorts.
+
+\paragraph{Definitions and Evaluation Protocol.}
+We term this failure mode \emph{stability--accuracy discordance}: an algorithm consistently reconstructs the same sample groupings across subsamples ($\text{Stab} \ge 0.50$), yet those groupings show zero alignment with validated clinical diagnoses ($\text{Acc} \le 0.05$). Operationally, we estimate subsample stability ($\text{Stab}$) by taking the mean pairwise Adjusted Rand Index over all $\binom{30}{2} = 435$ subsample pairs ($80\%$ stratified draws). We measure diagnostic accuracy ($\text{Acc}$) by evaluating each of the 30 subsample partitions against external reference annotations, defining the gap as $\Delta = \text{Stab} - \text{Acc}$. Because low accuracy could produce a wide gap even under modest stability, we compare observed stability directly against a column-shuffled noise baseline ($\text{Stab} - \text{Null}$). Under Rule~(i), an experimental cell is flagged as discordant if $\text{Stab} \ge 0.50$ and $\text{Acc} \le 0.05$. To prevent trivial solutions (such as a 99\% background cluster paired with a single isolated outlier) from faking high stability, Rule~(i') requires that the minority cluster contain at least $5\%$ of points in at least $90\%$ of subsample runs. Rules~(i)--(iii) were specified in our pre-specified analysis plan prior to benchmarking; Rule~(i') was incorporated as an exploratory safeguard after observing degenerate Core-Halo partitions on the Prostate cohort, and we report all results both with and without this check. Rule~(ii) checks that observed stability exceeds the permuted null baseline by at least $0.10$, while Rule~(iii) requires the $95\%$ bootstrap interval for $\Delta$ to stay strictly above zero. Near-constant and uniform random assignments serve as analytical boundary checks.
+
+\paragraph{Methodological Controls.}
+In order to ensure that any discrepancy noted is indeed due to the nature of the high-dimensional geometry and not due to idiosyncrasies in our pipeline, we designed three particular safeguards in the validation process:
+\begin{itemize}
+    \item \textbf{Column Permutations for Nulls:} Using permutations of each column independently, we eliminate all cross-column correlations but preserve the marginal distribution. This helps us isolate the stability generated purely due to random chance alignments.
+    \item \textbf{Degeneracy Check Using Subsampling:} Imposing Condition~(i') (see Table~\ref{tab:degeneracy_audit}) ensures that trivial partitions that achieve high stability due to grouping most points in one big partition are automatically detected.
+    \item \textbf{Cohort-Clustered Bootstrap:} Because runs within the same cohort share underlying gene covariance, treating seeds as independent samples would understate variance. We instead bootstrap whole cohorts with replacement ($B = 10{,}000$) to derive valid cross-dataset confidence intervals.
+\end{itemize}
+
+\paragraph{Summary of findings.}
+In simulations, ARI collapses toward zero for every method as distractor dimensions grow and subsample stability collapses alongside it (Section~\ref{sec:sim_isotropic}), so simulations document the accuracy collapse rather than stability--accuracy discordance. On six cohorts ($D$ from 2,000 to 15,154), three of twelve methods (FCAG, FCM, FastMVC) meet Rule~(i') on three cohorts each. Across these nine cells, mean subsample stability is $0.684$, mean accuracy is $-0.003$ and mean null stability is $\approx 0.01$. Over all 18 cells for the same three methods (3 methods $\times$ 6 cohorts unconstrained), the means are $0.638$ and $0.046$ (mean gap $+0.593$). Across the full benchmark, the gap averages $+0.485$ across all 60 non-degenerate cells in historical cohort-clustered bootstrap (95\% CI $[+0.379, +0.662]$; fresh unweighted mean $+0.477$) and $+0.464$ unconstrained across all 72 cells (95\% CI $[+0.363, +0.607]$; fresh primary grand mean $+0.457$, median $+0.442$). These results motivate Section~\ref{sec:methodology}, where we ask which design choices reduce the gap.
+
+\subsection{Simulation Under Isotropic Distractor Noise}\label{sec:sim_isotropic}
+
+\begin{figure*}[!t]
+\centering
+\subfloat[Clustering Accuracy (ARI vs. Ground Truth) and Subsample Stability Across $D_{\text{noise}}$\label{fig:ari_stability}]{%
+  \includegraphics[width=0.96\textwidth]{figures/Fig2a.png}%
+}
+\\[1.5ex]
+\subfloat[Stability$-$Accuracy Gap ($\Delta = \text{Stability} - \text{ARI}$) Across $D_{\text{noise}}$\label{fig:dist_gap}]{%
+  \includegraphics[width=0.48\textwidth]{figures/Fig2b.png}%
+}
+\hfill
+\subfloat[Noise Distribution Sensitivity Matrix at $D_{\text{noise}}=1{,}000$\label{fig:noise_heatmap}]{%
+  \includegraphics[width=0.48\textwidth]{figures/Fig2c.png}%
+}
+\caption{Clustering accuracy, subsample stability, and noise distribution sensitivity under isotropic distractor noise ($N=300, K=3$).}
+\label{fig:falsification_suite}
+\end{figure*}
+
+\begin{definition}[Subspace Separation Ratio]
+Consider a partition into $K$ disjoint clusters $\{\mathcal{C}_k\}_{k=1}^K$ with centroid vectors $\boldsymbol{\mu}_k$. For sample matrix $X \subset \mathbb{R}^D$, we quantify geometric contrast via the ratio of mean between-cluster centroid distance to mean within-cluster dispersion:
+\begin{equation}
+  \rho_{\text{sep}}(X) = \frac{\frac{2}{K(K-1)}\sum_{k < l} \|\boldsymbol{\mu}_k - \boldsymbol{\mu}_l\|_2}{\frac{1}{K}\sum_{k=1}^K \frac{1}{|\mathcal{C}_k|}\sum_{\mathbf{x}_i \in \mathcal{C}_k} \|\mathbf{x}_i - \boldsymbol{\mu}_k\|_2}.
+\end{equation}
+Values of $\rho_{\text{sep}}(X) > 1$ indicate well-separated cluster geometry, whereas $\rho_{\text{sep}}(X) \le 1$ denotes substantial geometric overlap.
+\end{definition}
+
+When uninformative ambient noise dimensions $D_{\text{noise}}$ expand, Euclidean distance concentration compresses relative distance metrics:
+\begin{equation}\label{eq:dist_concentration}
+  \lim_{D \to \infty} \frac{d_{\max} - d_{\min}}{d_{\min}} = 0, \quad \text{and} \quad \lim_{D \to \infty} \frac{\sqrt{\mathrm{Var}(\|\mathbf{x}_i - \mathbf{x}_j\|_2)}}{\mathbb{E}[\|\mathbf{x}_i - \mathbf{x}_j\|_2]} = 0.
+\end{equation}
+As a result, the separation ratio $\rho_{\text{sep}}(X)$ drops to or below 1 (Fig.~\ref{fig:conceptual_overview}(b)), erasing observable margins between classes. Simulations across noise dimensions up to $D_{\text{noise}}=2{,}000$ (Table~\ref{tab:distance_geometries}) illustrate that alternative distance metrics only delay this collapse: Chebyshev ($L_\infty$) spectral clustering retains an ARI of $0.597 \pm 0.091$ at $D_{\text{noise}}=2{,}000$ (and Cosine distance retains $0.308 \pm 0.072$), whereas Euclidean spectral clustering ($0.004 \pm 0.005$) and K-Means ($0.019 \pm 0.018$) collapse. Although Chebyshev distance maintains higher contrast ($C = 1.341 \pm 0.190$ vs. $0.131 \pm 0.012$ for Euclidean), all unsupervised metrics degrade as noise expands unless informative coordinates are isolated before clustering.
+
+\input{gen/Table2.tex}
+
+Assessing partitions under stratified $80\%$ subsampling reveals a swift degradation in accuracy across all tested algorithms as distractor noise expands (Fig.~\ref{fig:ari_stability}). Subsample stability tracks this decline, collapsing below $0.03$ for K-Means, GMM, FCM, and Ward (where Ward drops from $1.000$ at $D_{\text{noise}}=0$ down to $0.026$ at $D_{\text{noise}}=5{,}000$), with Spectral clustering stabilizing near $0.173$. As a result, the subsample stability--accuracy discrepancy $\Delta = \text{Stability} - \text{ARI}$ remains under 0.2 across all noise dimensions under isotropic noise (Fig.~\ref{fig:dist_gap}) and across four of the five noise regimes at $D_{\text{noise}}=1{,}000$ (Fig.~\ref{fig:noise_heatmap}; $\Delta \in [-0.002, +0.092]$ for centroid and fuzzy partitioners, $\le 0.06$ for Ward, and $\le 0.20$ for Spectral). The only exception occurs with Ward linkage under zero-inflated sparse noise ($\Delta = +0.79$), where sporadic bursts cause the algorithm to collapse into a single monolithic cluster containing $> 97\%$ of instances, failing Rule~(i') and generating synthetic stability over trivial groupings. Unlike seed agreement on unperturbed datasets, which is identically $1.0$ for deterministic methods (denoted as $\text{Seed}^*$ in Table~\ref{tab:real_data_stability}), subsample stability shows that isotropic noise destroys accuracy and reproducibility concurrently. These simulations confirm that metric distortions merely postpone geometric collapse (Table~\ref{tab:distance_geometries}), establishing that genuine stability--accuracy discordance must be examined on real clinical cohorts (Section~\ref{sec:real_data_stability}).
+
+\subsection{Evidence from Biomedical Cohorts}\label{sec:real_data_stability}
+
+While synthetic distractor simulations clarify the geometry behind stability-accuracy discordance, does this divergence persist across empirical biomedical datasets? To investigate, we tested six cancer cohorts ($D/N > 20$) ranging from $D=2{,}000$ (Colon) to $D=15{,}154$ (Ovarian) using a stratified $80\%$ subsampling scheme (30 independent subsample draws per algorithm). Using the subsampling protocol and metrics defined in Section~\ref{sec:falsification} ($\text{Stab}$, $\text{Acc}$, $\text{Null}$, and $\Delta = \text{Stab} - \text{Acc}$), we evaluated all 12 algorithms across the six high-dimensional cohorts. Full-cohort seed stability ($\text{Seed}^*$, mean pairwise ARI across 435 seed pairs on the unperturbed data) is reported as an explicit secondary column for stochastic estimators, noting that deterministic estimators trivially achieve $\text{Seed}^* \equiv 1.000$. The resulting empirical patterns appear in Table~\ref{tab:real_data_stability} and Figure~\ref{fig:real_data_stability}, supported by the detailed subsample degeneracy audit in Table~\ref{tab:degeneracy_audit}.
+
+\input{gen/Table3.tex}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/Fig3.png}
+\caption{Empirical stability--accuracy discordance and gap distributions across six high-dimensional biomedical cohorts ($D/N > 20$).}
+\label{fig:real_data_stability}
+\end{figure*}
+
+\input{gen/Table4.tex}
+
+Unsupervised clustering on high-dimensional data risks grouping observations along technical noise axes rather than underlying pathology. As compiled in Table~\ref{tab:real_data_stability} and Figure~\ref{fig:real_data_stability}, stratified subsampling across the six biomedical cohorts ($D/N > 20$, 30 stratified 80\% draws) reveals three clear behavioral patterns. Figure~\ref{fig:real_data_stability}(a) plots empirical clustering accuracy against subsample stability, highlighting the non-degenerate discordance zone (Rule~(i'): $\text{Stab} \ge 0.50$, $\text{Acc} \le 0.05$, and smallest cluster holding $\ge 5\%$ of points in $\ge 90\%$ of subsamples), with degenerate configurations (Core-Halo and CoHiRF on Prostate) marked with crosses. Figure~\ref{fig:real_data_stability}(b) compares the mean subsample stability--accuracy gap ($\Delta = \text{Subsample Stab} - \text{Acc}$) across the six cohorts with paired cohort-bootstrap 95\% confidence intervals ($B=10{,}000$):
+
+\paragraph{1. Discordance Across Classical and Graph Baselines.}
+Under stratified subsampling, classical and graph-based baselines repeatedly converge to mutually agreeing partitions that do not reflect clinical reference labels. Across all six high-$D$ cohorts, three methods satisfy the non-degenerate stability-accuracy discordance criterion (Decision Rule~(i'): subsample stability $\ge 0.50$, empirical accuracy $\le 0.05$, and minority cluster size $\ge 5\%$ in at least $90\%$ of subsamples) across three distinct cohorts: FCAG (Colon, CNS, Prostate), FCM (Colon, CNS, Ovarian), and FastMVC (Colon, CNS, Prostate). Over these nine discordant method-cohort cells, mean stability is $0.684$ while empirical accuracy collapses to chance (mean $\text{Acc} = -0.003$). Averaging across all 18 cells for these three specific methods (3 methods $\times$ 6 cohorts, including non-discordant cohorts such as SRBCT and Leukemia) yields an aggregate stability of $0.638$ and accuracy of $0.046$ (mean gap $+0.593$). In contrast, when conditioning on the outcome-selected subset of 18 distinct method--cohort cells satisfying both discordance (Rule~i) and the non-degeneracy screen (Rule~i'), authoritative fresh re-execution yields descriptive mean stability $0.719$, mean accuracy $0.004$, and mean discordance gap $+0.715$ (median $+0.700$). On Prostate ($D=12{,}600$), seven non-degenerate algorithms meet Rule~(i')\footnote{The seven algorithms meeting Rule~(i') on Prostate are DEC, FCAG, FastMVC, GAC, K-Means, Spectral Clustering, and Ward.}, headed by Ward ($\text{Stab}=0.996, \text{Acc}=0.026, \Delta=+0.970$) and Spectral Clustering ($\text{Stab}=0.971, \text{Acc}=-0.002, \Delta=+0.973$). Two additional algorithms satisfy the unconstrained threshold (Rule~(i)) on Prostate but fail our degeneracy screen (Rule~(i')): Core-Halo collapses entirely into a single partition ($K_{\text{obs}}=1.0, \text{Stab}=1.000, \text{Acc}=0.000$), while CoHiRF splits off singleton clusters in $60\%$ of subsamples ($\text{Stab}=0.504, \text{Acc}=0.011$; both designated with daggers in Table~\ref{tab:real_data_stability}).
+
+When subjected to column-permuted null controls, stability on Prostate plummets to near zero (spanning $-0.001$ to $+0.049$). This behavior confirms that the observed subsample stability reflects authentic data-driven structure rather than permutation noise, even while the resulting clusters completely fail to capture diagnostic classes. To understand what produces these stable but uninformative partitions on Prostate, we projected the samples onto principal components. In K-Means and Ward linkage, the smaller cluster ($N=14.3 \pm 1.2$ and $N=11.4 \pm 0.8$) consists almost entirely of PCA-space outliers: these minority samples show average Euclidean distances to the median of $212.6$ and $233.2$ across the top 10 PCs (compared to $36.7$ and $38.9$ in the majority cluster) and Mahalanobis distances of $6.25$ and $7.07$ (versus $1.45$). Conversely, spectral and anchor consensus formulations (Spectral, FCAG, FastMVC, GAC, DEC) yield relatively balanced clusters ($N \approx 31$ vs. $50$) that correlate strongly with the first principal component ($r = 0.77\text{--}0.86$) and overall expression magnitude ($r = -0.52\text{--}-0.59$, per-sample total signal; a library-size proxy on these microarray data), while showing virtually no correlation with PC2 ($r = -0.06\text{--}-0.18$). Because the cohort archive provides no auxiliary technical or clinical covariates beyond binary tumor status, whether this dominant axis reflects technical variation (such as array hybridization intensity or sample handling) or an unannotated biological phenotype cannot be definitively determined.
+
+To establish whether this excess stability is statistically meaningful, we executed a cohort-clustered bootstrap ($B = 10{,}000$ iterations) that resamples datasets with replacement, pooling differences across non-degenerate methods. Across all 60 non-degenerate method--cohort cells (out of 72 total pairings across 12 algorithms, excluding the 12 cells failing Rule~(i'): K-Means [2], FCM [1], Ambient Consensus [1], Core-Halo [2], CoHiRF [5], and Ungated AC [1]; Table~\ref{tab:degeneracy_audit}), excess stability above null noise ($\text{Stab} - \text{Null}$) averages $+0.472$ (95\% CI: $[+0.368, +0.645]$). This excess rises to $\text{Stab} - \text{Null} \approx 0.671$ ($0.684 - 0.013$) across the nine persistently discordant cells, while null stability remains negligible ($-0.003$ to $+0.049$). In independent fresh re-executions across all 72 cells, the primary unconstrained mean stability--accuracy gap is $+0.457$ (median $+0.442$; compared to $+0.464$, median $+0.448$ in historical records). Restricting analysis to the outcome-selected subset of 18 cells meeting both discordance Rule~(i) and non-degeneracy Rule~(i'), the descriptive fresh gap reaches $+0.715$ (median $+0.700$). Across all 60 non-degenerate cells unconstrained by discordance, the direct cell-weighted gap is $+0.477$ (fresh) and $+0.485$ (historical, where an equal-cohort clustered bootstrap yielded $95\%\text{ CI: } [+0.379, +0.662]$); we report direct cell-weighted summaries to prevent overgeneralizing from $n=6$ cohorts. Fresh execution yields a grand mean stability of $0.509812$ (mean external ARI $0.052522$, mean gap $+0.457289$, median gap $+0.442304$, mean null stability $0.006608$), closely matching the historical grand mean stability of $0.516586$ (mean external ARI $0.052312$, mean gap $+0.464274$, median gap $+0.448407$, mean null stability $0.006620$). A cell-by-cell audit shows that for 11 of the 12 algorithms (55 of the 60 non-deep cells, comprising 3{,}960 of 4{,}320 partition arrays), historical and fresh runs are bitwise identical; the slight $-0.006775$ shift in grand mean is attributable entirely to DEC ($-0.081294$ stability shift across cohorts) due to differences between the initial mini-batch CPU implementation with early stopping and the standardized GPU full-batch PyTorch solver (an earlier documented value of $0.511394$ was an isolated documentation transcription error). Crucially, the marked persistence of excess stability ($\text{Stab} - \text{Null} \ge 0.10$) demonstrates that models lock onto genuine sample-space geometry rather than random permutation noise, despite completely missing clinical reference classes.
+
+\paragraph{2. Empirical Characteristics of CoHiRF.}
+In our benchmark tests, CoHiRF yields a comparatively small subsample gap ($\Delta = +0.267$). However, running the author-published configuration ($25$ ensemble rounds, feature subspace fraction $0.15$, unanimity cutoff $0.80$) produces depressed accuracy across cohorts ($\text{Acc} = 0.020$) accompanied by low subsampling stability ($\text{Stab} = 0.281$). On the Colon cohort, stability drops to $0.068$ ($\text{Acc} = 0.013$), violating Decision Rule~(ii) since real stability barely edges above the permuted null ($0.068 - 0.002 = 0.066$). As detailed in Table~\ref{tab:degeneracy_audit}, this stems from severe partition degeneracy: CoHiRF splits off singleton outliers rather than discovering balanced clusters, exhibiting degeneracy rates of $56.7\%$ on Colon, $93.3\%$ on CNS, $86.7\%$ on Leukemia, $60.0\%$ on Prostate, and $100.0\%$ on Ovarian.
+
+\paragraph{3. Where Feature Gating Helps, and Boundary Conditions for GAC.}
+The GAC pipeline achieves the top mean subsample accuracy among all benchmarked algorithms ($0.168$ versus $0.051$ for K-Means and $0.049$ for FCAG), curbing the average gap to $+0.300$. On Leukemia ($D=7{,}129$, $\text{Acc} = 0.412, \text{Stab} = 0.334, \Delta = -0.078$) and SRBCT ($D=2{,}308$, $\text{Acc} = 0.493, \text{Stab} = 0.507, \Delta = +0.014$), GAC aligns stability with accuracy: empirical accuracy equals or exceeds subsample stability. In full-cohort evaluations across 30 random seeds, GAC reaches $\text{ARI} = 0.600 \pm 0.367$ on Leukemia and $0.546 \pm 0.102$ on SRBCT. Nevertheless, its operational boundaries should be stated plainly: on Prostate ($D=12{,}600$) and CNS ($D=7{,}129$), GAC also displays stability-accuracy discordance ($\text{Acc} = 0.012$ and $0.007$, $\text{Stab} = 0.860$ and $0.549$, yielding gaps of $\mathbf{+0.847}$ and $\mathbf{+0.542}$). In these datasets, diffuse non-bimodal signal manifolds prevent marginal BGSS from isolating discriminative coordinates, illustrating that univariate moment screening cannot recover clusters when coordinates lack distinct marginal separation.
+
+\section{Case Study: Gated Anchor Consensus (GAC)}\label{sec:methodology}\label{sec:methods}
+
+Section~\ref{sec:falsification} showed that stable partitions in the $D \gg N$ regime can be unrelated to the reference labels. This raises the question of which algorithmic mechanisms, if any, move a consensus pipeline from stable but wrong toward stable and correct. To answer it, we assemble a pipeline whose components can be switched on and off independently, and we use it as an experimental vehicle for the ablations in Section~\ref{sec:ablation}. We call it Gated Anchor Consensus (GAC). We do not propose it as a general-purpose replacement for existing clusterers. Its role in this paper is to let us attribute performance changes to specific design choices: feature gating, random-subspace ensembling, and bipartite anchor compression.
+
+GAC combines four modules (Algorithm~\ref{alg:iccv2}). The first is Bimodality-Gated Subspace Selection (BGSS, Section~\ref{sec:bgss}), an unsupervised $O(ND)$ filter that ranks features by a finite-sample-corrected Sarle's Bimodality Coefficient. BGSS embodies a testable hypothesis: that informative coordinates tend to have multimodal marginals while distractor coordinates tend to be unimodal (Assumption~\ref{assump:multimodal}). The second module generates an ensemble of K-Means partitions on random subspaces drawn from the gated feature pool. The third is a bipartite anchor graph consensus (Section~\ref{sec:anchor_consensus}) that replaces the $N \times N$ co-association matrix with an $N \times L$ matrix against $L \ll N$ landmarks, reducing auxiliary memory from $O(N^2)$ to $O(NL)$. The fourth is a determinacy-weighted centroid projection (Section~\ref{sec:centroid}) that assigns held-out samples without rebuilding the consensus graph.
+
+Each module corresponds to a question we test directly:
+\begin{itemize}
+    \item \textbf{Does feature gating help?} BGSS is compared against matched random gating and against variance, PCA, Laplacian-score, and sparse K-Means selection with identical feature budgets (Section~\ref{sec:benchmarks_suite}).
+    \item \textbf{Does bipartite ensembling help beyond dense consensus?} A $2 \times 2$ factorial design crosses gating with consensus type (Section~\ref{sec:exp2_knockout}).
+    \item \textbf{Does determinacy-based anchor selection help?} Determinacy-filtered anchors are compared with uniform random anchors (Section~\ref{sec:ablation_null}).
+    \item \textbf{Does the compression retain accuracy while reducing memory?} We report memory and runtime, plus inductive accuracy on held-out samples (Section~\ref{sec:scalability}).
+\end{itemize}
+
+Because the aim is attribution, several results reported later are negative or inconclusive: determinacy-based anchors provide no measurable benefit, the BGSS contribution is modest, and omnibus differences among the twelve methods are not significant (Section~\ref{sec:statistical_eval}). We report these alongside the positive results, and the boundary analysis in Section~\ref{sec:limitations} relates each failure to the assumptions behind marginal bimodality screening. The remainder of this section gives the technical definition of each module.
+
+\subsection{Bimodality-Gated Subspace Selection (BGSS)}\label{sec:bgss}
+When distractor dimensions vastly outnumber samples ($D \gg N$), standard variance filters flounder because noise coordinates frequently exhibit variances comparable to or larger than true signal features. To uncover latent cluster structure without labels, BGSS evaluates the marginal multimodality of each feature using \textbf{Sarle's Bimodality Coefficient} ($BC$) with finite-sample corrections:
+\begin{equation}\label{eq:sarle_bc}
+ \hat{b}_d = \frac{\hat{\gamma}_d^2 + 1}{\hat{\kappa}_d + 3 \cdot \frac{(N-1)^2}{(N-2)(N-3)} + \epsilon},
+\end{equation}
+Here $\hat{\gamma}_d$ is sample skewness ($N \ge 3$) and $\hat{\kappa}_d$ is Fisher's unbiased excess kurtosis ($N \ge 4$). The constant shift in the denominator recovers Pearson's kurtosis $\beta_2 = \kappa + 3$ under normality. We add $\epsilon = 10^{-5}$ via $\max(\cdot, 10^{-5})$ to avoid division by zero on flat vectors, and set $\hat{b}_d = 0$ whenever empirical variance drops below $10^{-12}$.
+
+\begin{proposition}[Conditional Multimodality Separation Bound]\label{prop:multimodal_bound}
+Under an isotropic Gaussian distribution ($\gamma = 0, \kappa = 0$), the coefficient yields $\mathbb{E}[\hat{b}_d] \approx 1/3 \approx 0.333$. For a uniform distribution, $b_d = 5/9 \approx 0.556$. Now consider a symmetric two-component Gaussian mixture $0.5\mathcal{N}(-\Delta, \sigma_0^2) + 0.5\mathcal{N}(\Delta, \sigma_0^2)$ with separation parameter $\theta = (\Delta / \sigma_0)^2$. Its Pearson kurtosis equals $\beta_2 = \frac{3 + 6\theta + \theta^2}{(1 + \theta)^2}$. Solving $b_d > 5/9$ yields $\theta > \frac{3 + \sqrt{15}}{2} \approx 3.436$, which translates directly to the minimum separation distance:
+\begin{equation}
+ \frac{\Delta}{\sigma_0} > \sqrt{\frac{3 + \sqrt{15}}{2}} \approx 1.854.
+\end{equation}
+\end{proposition}
+
+Because $\hat{b}_d$ depends only on univariate moments, computing it across all $D$ coordinates takes $O(ND)$ time, requiring only a single fast pass that sidesteps $O(N^2)$ pairwise distance matrices entirely. BGSS rests on an explicit geometric assumption:
+
+\begin{assumption}[Marginal Subspace Multimodality]\label{assump:multimodal}
+Features that separate underlying clusters show multimodal marginal distributions with $\hat{b}_d \ge 5/9$, whereas uninformative background noise follows unimodal distributions with $\hat{b}_d \le 5/9$.
+\end{assumption}
+
+\begin{remark}[Pathological Distributions and Boundary Failures]\label{rem:bgss_limits}
+While Assumption~\ref{assump:multimodal} works well for Gaussian mixtures, it runs into four concrete failure modes in real data:
+\begin{enumerate}
+ \item \textbf{Heavy Skewness Without Clustering:} Long-tailed unimodal distributions can exceed the $5/9$ cutoff even without multiple modes. An exponential distribution, for instance, has skewness $\gamma = 2$ and Pearson kurtosis $\beta_2 = 9$, yielding $b_d = (4 + 1)/9 = 5/9 \approx 0.556$. Similarly, asymmetric unimodal distributions like $\text{Beta}(3, 1)$ ($b_d \approx 0.562$) cross the threshold purely through tail asymmetry.
+ \item \textbf{Zero-Inflation in Dropouts:} In scRNA-seq matrices where dropout creates $>90\%$ zeros, the massive point mass at the origin skews higher-order sample moments, giving noise genes falsely elevated bimodality scores.
+ \item \textbf{Non-Linear Parity Structures:} In XOR or parity geometries (e.g., Madelon), cluster identity depends strictly on coordinate interactions. Each marginal coordinate appears completely unimodal ($\hat{b}_d \le 0.504 < 5/9$), causing univariate filters to discard the only predictive features.
+ \item \textbf{Small-Sample Instability of Kurtosis:} Estimating fourth moments is notoriously noisy at $N < 100$. For a true separation of $\Delta/\sigma_0 = 2.0$, the empirical detection rate $\mathbb{P}(\hat{b}_d \ge 5/9)$ falls from $0.78$ at $N=250$ to $0.49$ at $N=60$. In small cohorts, rank-ordering coordinates is far more reliable than applying an absolute threshold.
+\end{enumerate}
+\end{remark}
+
+Rather than enforcing a brittle hard cutoff ($\hat{b}_d \ge 5/9$) on small sample sizes, BGSS sorts all coordinates by $\hat{b}_d$ and retains the top slice: $\min(D, \max(K, \max(100, \lfloor \alpha \cdot D \rfloor)))$ with fraction $\alpha = 0.15$. The floor of $\min(100, D)$ guarantees adequate subspace diversity during subsequent ensemble draws. For example, on Leukemia ($D=7{,}129, N=72$), an absolute threshold of $\hat{b}_d \ge 5/9$ selects $1{,}275$ genes, whereas our proportional rule retains $\lfloor 0.15 \times 7{,}129 \rfloor = 1{,}069$ features.
+
+\subsection{Bipartite Anchor Graph Consensus}\label{sec:anchor_consensus}
+Classical consensus clustering builds an $N \times N$ co-association matrix $S$, incurring $O(N^2)$ to $O(N^3)$ computational time and quadratic $O(N^2)$ working memory. Instead of materializing all-pairs similarities, GAC determines exact sample determinacy $\sigma_i = \frac{1}{N - 1} \sum_{j \neq i} S_{ij}^2$ via an exact contingency identity.
+
+\begin{proposition}[Exact Determinacy Identity]\label{prop:linear_determinacy}
+Let $P \in \{0, \dots, K-1\}^{M \times N}$ denote the ensemble partition matrix. Let $C_{m_1, m_2} \in \mathbb{N}^{K \times K}$ denote the contingency matrix between base partitions $m_1$ and $m_2$, where $C_{m_1, m_2}(c_1, c_2) = \sum_{j=1}^N \mathbf{1}\{\pi_{m_1}(j)=c_1 \wedge \pi_{m_2}(j)=c_2\}$. Then for every sample $i$, the quadratic determinacy satisfies:
+\begin{equation}
+ \sum_{j=1}^N S_{ij}^2 = \frac{1}{M^2} \sum_{m_1=1}^M \sum_{m_2=1}^M C_{m_1, m_2}(\pi_{m_1}(i), \pi_{m_2}(i)),
+\end{equation}
+which computes sample determinacy $\sigma_i = \frac{1}{N-1}\left(\sum_{j=1}^N S_{ij}^2 - 1\right)$ in $O(M^2 N + M^2 K^2)$ time and $O(N + K^2)$ working memory, without materializing the $N \times N$ matrix $S$.
+\end{proposition}
+
+Given sample determinacy $\boldsymbol{\sigma} \in [0, 1]^N$, GAC pipeline extracts an anchor set $\mathcal{A} = \{a_1, \dots, a_L\}$ of size $L \ll N$ (default $L=40$) by sampling uniformly at random from within the high-determinacy core set $\mathcal{C} = \{i : \sigma_i \ge \tau_{\text{core}}\}$ (in contrast to variant V4, which draws anchors uniformly across the full dataset without determinacy screening). We sample uniformly within the high-determinacy core rather than running $k$-means prototype clustering on the core points (as in FastMVC) or constructing hierarchical $k$-d trees because random subsampling executes in strictly $O(L)$ time with zero pairwise distance evaluations, avoiding the $O(|\mathcal{C}| \cdot D \cdot L)$ cost of preliminary clustering passes in high-dimensional noise regimes. Systematic ablation experiments (Table~\ref{tab:component_contributions}) reveal that sampling landmarks from high-determinacy points yields no statistically detectable improvement over simple uniform random sampling ($V_5$ vs. $V_4$: $\Delta = +0.019$, $95\%$ CI $[-0.040, +0.082]$), establishing that determinacy weighting does not meaningfully boost landmark quality. GAC pipeline then constructs a rectangular bipartite co-association matrix $B \in [0, 1]^{N \times L}$ where $B_{ia} = \frac{1}{M}\sum_{m=1}^M \mathbf{1}\{\pi_m(\mathbf{x}_i) = \pi_m(\mathbf{x}_a)\}$ in $O(N \cdot L)$ memory.
+
+With row-normalized $B_{\text{norm}} = D_R^{-1} B$ where $D_R = \operatorname{diag}(B \mathbf{1}_L) \in \mathbb{R}^{N \times N}$, the anchor affinity matrix is $W_{\text{anchor}} = B_{\text{norm}}^T B_{\text{norm}} \in \mathbb{R}^{L \times L}$ with degree matrix $D_A = \operatorname{diag}(W_{\text{anchor}} \mathbf{1}_L) \in \mathbb{R}^{L \times L}$. Solving the normalized Laplacian eigensystem $L_{\text{anchor}} V = \lambda V$ (where $L_{\text{anchor}} = I - D_A^{-1/2} W_{\text{anchor}} D_A^{-1/2}$) for the $K$ smallest eigenvectors $V \in \mathbb{R}^{L \times K}$ yields the dual sample embedding $U = B_{\text{norm}} V$ (or Transfer-Cut embedding $U = B_{\text{norm}} D_A^{-1/2} V \operatorname{diag}(\max(1-\boldsymbol{\lambda}, 10^{-4}))^{-1/2}$), followed by K-Means clustering.
+
+\begin{theorem}[Computational Scaling of Bipartite GAC]\label{thm:complexity}
+Let $N$ denote sample count, $D$ feature dimensionality, $M$ ensemble size, $L$ anchor budget ($L \ll N$), $K$ target clusters, and $I_{\text{km}}$ base iterations. With fixed anchor allocations ($L = O(1)$), the total execution complexity of Algorithm~\ref{alg:iccv2} satisfies:
+\begin{equation}\label{eq:complexity}
+\begin{split}
+ T_{\text{GAC}} = O\bigl(&N D + D \log D + M^2 N + M^2 K^2 + M I_{\text{km}} N |\mathcal{F}_{\text{sub}}| K \\
+  &+ M N L + N L^2 + L^3 + N L K + I_{\text{km}} N K^2\bigr),
+\end{split}
+\end{equation}
+which scales linearly with sample size $O(N)$ for fixed ensemble parameters. The auxiliary working memory complexity is $O(N L + L^2)$, representing an asymptotic $O(N)$ bound that eliminates the $O(N^2)$ storage requirement of dense consensus. We separate the $O(N D)$ data storage from the $O(N L + L^2)$ auxiliary consensus graph memory.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Under bounded anchor budgets ($L = O(1)$), summing the computational costs across linear-time moment screening, contingency-based determinacy estimation (Proposition~\ref{prop:linear_determinacy}), subspace base clusterings, bipartite affinity construction, $L \times L$ Laplacian eigensolving, and spectral projection yields the overall bound in Eq.~\eqref{eq:complexity}, which scales strictly as $O(N)$ with sample size. Auxiliary consensus memory is bounded by $O(NL + L^2)$ for storing $B \in \mathbb{R}^{N \times L}$ and $W_{\text{anchor}} \in \mathbb{R}^{L \times L}$, decoupled from raw data storage $O(ND)$. Full stage-by-stage algebraic derivations are compiled in the Supplementary Material.
+\end{proof}
+
+\subsection{Stability-Weighted Active Subspace Centroid Assignment}\label{sec:centroid}
+Unlike transductive consensus frameworks, GAC pipeline extracts geometry-calibrated centroids in the active subspace weighted by point determinacy:
+\begin{equation}\label{eq:centroid_proj}
+ \boldsymbol{\mu}_k = \frac{\sum_{i: y_i = k} \sigma_i \cdot \mathbf{x}_{i, [\mathcal{F}_{\text{active}}]}}{\sum_{i: y_i = k} \sigma_i}, \quad k \in \{1,\dots,K\}.
+\end{equation}
+Because $\sigma_i$ weights each point by its consensus agreement, centroids naturally migrate toward clean exemplars while downweighting ambiguous edge samples. Given an incoming test vector $\mathbf{x}^* \in \mathbb{R}^D$, we assign its partition directly in $O(K \cdot |\mathcal{F}_{\text{active}}|)$ time:
+\begin{equation}\label{eq:query_assign}
+ y^* = \arg\min_k \|\mathbf{x}^*_{[\mathcal{F}_{\text{active}}]} - \boldsymbol{\mu}_k\|_2,
+\end{equation}
+with cluster posterior probabilities computed via temperature-scaled softmax: $p(y^* = k \mid \mathbf{x}^*) = \frac{\exp(-\|\mathbf{x}^*_{[\mathcal{F}_{\text{active}}]} - \boldsymbol{\mu}_k\|_2 / T)}{\sum_l \exp(-\|\mathbf{x}^*_{[\mathcal{F}_{\text{active}}]} - \boldsymbol{\mu}_l\|_2 / T)}$, where $T > 0$ represents the temperature parameter. Crucially, classifying new queries never requires rebuilding or re-diagonalizing the consensus graph. Algorithm~\ref{alg:iccv2} summarizes the complete GAC execution sequence from feature gating to out-of-sample projection.
+
+\begin{algorithm}[!t]
+\caption{Gated Anchor Consensus (GAC) Pipeline}
+\label{alg:iccv2}
+\begin{algorithmic}[1]
+\Require Data matrix $X \in \mathbb{R}^{N \times D}$, ensemble size $M$ (default $25$), target clusters $K$, anchor budget $L \ll N$ (default $40$; recommended $\max(40, 10K)$), core quantile $\tau_{\text{core}}$ (default $0.50$), candidate pool fraction $\alpha$ (default $0.15$).
+\Ensure Consensus labels $\mathbf{y} \in \{1,\dots,K\}^N$, Anchors $\mathcal{A}_{\text{core}}$, Active Subspace $\mathcal{F}_{\text{active}}$, Centroids $\{\boldsymbol{\mu}_k\}_{k=1}^K$.
+\Statex \textbf{// Stage 1: Multimodality Subspace Gating (BGSS)}
+\For{each feature column $d \in \{1,\dots,D\}$}
+ \State Compute finite-sample Sarle's Bimodality Coefficient:
+ \State $b_d \leftarrow \frac{\hat{\gamma}_d^2 + 1}{\hat{\kappa}_d + 3 \cdot \frac{(N-1)^2}{(N-2)(N-3)} + \epsilon}$ (with $b_d \leftarrow 0$ if $\mathrm{Var}(\mathbf{f}_d) < 10^{-12}$).
+\EndFor
+\State Extract candidate pool $\mathcal{F}_{\text{active}}$ by sorting $b_d$ descending and taking the top $\min(D, \max(K, \lfloor \alpha \cdot D \rfloor))$ features (with minimum cap $\min(100, D)$).
+\Statex \textbf{// Stage 2: Guided Subspace Ensemble Generation}
+\For{$m = 1$ to $M$}
+ \State Draw random subspace $\mathcal{F}_m \subset \mathcal{F}_{\text{active}}$.
+ \State Fit base partition $\pi_m \leftarrow \text{Clusterer}(X_{[:, \mathcal{F}_m]}, K)$.
+\EndFor
+\Statex \textbf{// Stage 3: Determinacy-Based Bipartite Anchor Consensus}
+\State Evaluate sample determinacy $\sigma_i \leftarrow \frac{1}{N-1}\sum_{j \neq i} S_{ij}^2$ via Proposition~\ref{prop:linear_determinacy} in $O(M^2 N + M^2 K^2)$ time.
+\State Identify core instances $\mathcal{C}_{\text{core}} \leftarrow \{i \mid \sigma_i \ge \text{Quantile}(\boldsymbol{\sigma}, \tau_{\text{core}})\}$.
+\State Select $L = \min(L, |\mathcal{C}_{\text{core}}|)$ anchors $\mathcal{A}_{\text{core}}$ uniformly from $\mathcal{C}_{\text{core}}$.
+\State Construct bipartite co-association matrix $B \in [0, 1]^{N \times L}$:
+\State $B_{ia} \leftarrow \frac{1}{M}\sum_{m=1}^M \mathbf{1}\{\pi_m(\mathbf{x}_i) = \pi_m(\mathbf{x}_a)\}$.
+\State Row-normalize $B_{\text{norm}} \leftarrow D_R^{-1} B$, where $D_R = \operatorname{diag}(B \mathbf{1}_L)$.
+\State Compute anchor affinity $W_{\text{anchor}} \leftarrow B_{\text{norm}}^T B_{\text{norm}} \in \mathbb{R}^{L \times L}$, and $D_A = \operatorname{diag}(W_{\text{anchor}} \mathbf{1}_L)$.
+\State Solve normalized Laplacian $L_{\text{anchor}} \leftarrow I - D_A^{-1/2} W_{\text{anchor}} D_A^{-1/2}$ for the $K$ smallest eigenvectors $V \in \mathbb{R}^{L \times K}$ with eigenvalues $\boldsymbol{\lambda}$.
+\State Compute embedding $U \leftarrow B_{\text{norm}} V \in \mathbb{R}^{N \times K}$ (or Transfer-Cut embedding $U \leftarrow B_{\text{norm}} D_A^{-1/2} V \operatorname{diag}(\max(1-\boldsymbol{\lambda}, 10^{-4}))^{-1/2}$) and row-normalize.
+\State Extract consensus labels $\mathbf{y} \leftarrow \text{K-Means}(U, K)$.
+\Statex \textbf{// Stage 4: Stability-Weighted Centroid Induction}
+\For{$k = 1$ to $K$}
+ \State $\boldsymbol{\mu}_k \leftarrow \frac{\sum_{i: y_i = k} \sigma_i \cdot \mathbf{x}_{i, [\mathcal{F}_{\text{active}}]}}{\sum_{i: y_i = k} \sigma_i}$.
+\EndFor
+\State \Return $\mathbf{y}, \mathcal{A}_{\text{core}}, \mathcal{F}_{\text{active}}, \{\boldsymbol{\mu}_k\}_{k=1}^K$.
+\Statex \textbf{// Out-of-Sample Inference for Query $\mathbf{x}^* \in \mathbb{R}^D$:}
+\State \textbf{predict}($\mathbf{x}^*$): \Return $\arg\min_k \|\mathbf{x}^*_{[\mathcal{F}_{\text{active}}]} - \boldsymbol{\mu}_k\|_2$.
+\end{algorithmic}
+\end{algorithm}
+
+
+\section{Experimental Setup}\label{sec:setup}
+
+\subsection{Computational Environment}\label{sec:setup_env}
+We executed our benchmark suite and ablation runs on an AMD Ryzen 9 8940HX host (16 physical cores, 32 execution threads, 2.40~GHz base / 5.20~GHz boost), equipped with 16~GB DDR5 memory and an NVIDIA GeForce RTX 5060 Laptop GPU under 64-bit Windows 11. Our software environment ran Python 3.14.6 alongside NumPy 2.4.6, SciPy 1.18.0, scikit-learn 1.9.1, and PyTorch 2.16.0.
+
+\subsection{Parameter Configurations}\label{sec:setup_params}\label{sec:setup_parameters}
+All stochastic processes across algorithms were managed through explicit pseudo-random seed schedules:
+\begin{enumerate}
+ \item \textbf{Benchmark and Sub-Experiment Replications:} For the exploratory multi-domain evaluation (Table~\ref{tab:benchmark_ari}), algorithms are evaluated across 30 independent random seeds ($\mathcal{S}_{\text{high}} = \{42, 43, \dots, 71\}$) on the six high-$D$ cohorts ($D/N > 20$), and across 10 random seeds ($\mathcal{S}_{\text{other}} = \{42, 43, \dots, 51\}$) on the remaining seven cohorts ($3{,}000$ assembled historical score records, corresponding to 1,430 planned unique model fits in historical logs; a modern clean rerun completed 892 of these fits before being frozen to prevent memory exhaustion). For the modular ablation runs, feature gating comparisons, and anchor sensitivity sweeps (Sections~\ref{sec:benchmarks_suite} and \ref{sec:ablation}), a standard secondary sequence of 30 seeds ($\mathcal{S}_{\text{sub}} = \{0, 1, \dots, 29\}$) was used, with both seed schedules pre-specified to guarantee reproducibility across independent batches (the dense random-gated arm in Table~\ref{tab:factorial} was subsequently evaluated post hoc under matching seeds $\mathcal{S}_{\text{sub}}$ to complete the factorial grid).
+ \item \textbf{Synthetic Scaling Experiments:} In the empirical scaling benchmarks spanning $N \in [10^4, 10^6]$ observations, 3 independent runs per configuration were collected using seed sequence $\mathcal{S}_{\text{scale}} = \{0, 1, 2\}$.
+ \item \textbf{Train/Test Splits for Generalization:} For the out-of-sample inductive generalization tests, 10 stratified random splits (80\% fit, 20\% query) were generated under seeds $\mathcal{S}_{\text{split}} = \{1, 2, \dots, 10\}$.
+ \item \textbf{Deterministic Global Seeding:} Prior to benchmark runs, random seeds were explicitly propagated across Python's built-in pseudorandom generator, NumPy's PCG64 bit-generator, Scikit-learn estimator states, and PyTorch CUDA context generators.
+ \item \textbf{Subsample Stability Protocol:} With 12 methods evaluated across six high-$D$ cohorts (72 experimental cells), 30 subsample partitions generate $\binom{30}{2} = 435$ pairwise ARI checks per cell on empirical data ($31{,}320$ total) and 435 checks on column-shuffled noise ($31{,}320$ total). Combined with 30 external diagnostic checks per cell ($2{,}160$ fits), this yields $62{,}640$ stability pairings. Because comparisons within a cell originate from the same 30 resamples, they share variance and cannot be treated as independent degrees of freedom. Moreover, these six datasets serve as a representative high-$D$ biomedical testbed rather than an exhaustive sample of clinical domains. We fixed our core sampling framework, noise baselines, and decision metrics in our pre-specified protocol prior to executing benchmark runs. We introduced the non-degeneracy safeguard (Rule~(i')) during initial validation after observing collapsed single-cluster outputs on Prostate.
+\end{enumerate}
+
+Table~\ref{tab:method_parameters} documents the operational configurations adopted for GAC and comparative algorithms, aligning with canonical literature baselines and default package implementations. Unless noted otherwise, default GAC hyperparameters are $M = 25$ base partitions, $L = 40$ landmarks, active coordinate fraction $\alpha = 0.15$, and determinacy cutoff $\tau_{\text{core}} = 0.50$. Cluster number $K$ is set to ground-truth cardinality across all pipelines.
+
+\subsection*{Hyperparameter Governance and Method Calibration}
+To prevent retrospective parameter tuning and avoid optimistic bias, every baseline was executed under fixed literature-standard defaults without ground-truth label consultation (Table~\ref{tab:method_parameters}). For Sparse K-Means, we set the $L_1$ penalty using Witten and Tibshirani~\cite{witten2010framework}'s unsupervised formula $s = 1.1 + 0.5(\sqrt{D} - 1.1)$, which relies solely on feature count $D$. In clinical discovery, true labels are never accessible, so fixed parameter heuristics reflect actual deployment conditions. While tuning kernel widths (Spectral) or network layers (DEC) for each cohort might yield higher scores, standardized defaults ensure a clean, reproducible comparison. For K-Means restarts: Table~\ref{tab:method_parameters} lists standard standalone practice ($n_{\text{init}} = 10$). To mirror base ensemble behavior, the 13-benchmark suite in Table~\ref{tab:benchmark_ari} uses single initializations ($n_{\text{init}} = 1$, high-$D$ mean $0.056$), while feature-budget runs in Table~\ref{tab:fair_baselines} use $n_{\text{init}} = 5$ ($0.051$) following feature-selection conventions.
+
+\input{gen/Table5.tex}
+
+\subsection{Evaluation Metrics}\label{sec:setup_metrics}
+Clustering partition recovery was quantitatively evaluated against ground-truth class labels using the chance-adjusted Adjusted Rand Index (ARI)~\citep{hubert1985comparing}:
+\begin{equation}\label{eq:ari_def}
+ \text{ARI}(\mathcal{U}, \mathcal{V}) = \frac{\sum_{i=1}^K \sum_{j=1}^C \binom{n_{ij}}{2} - \left[\sum_{i=1}^K \binom{a_i}{2} \sum_{j=1}^C \binom{b_j}{2}\right] / \binom{N}{2}}{\frac{1}{2}\left[\sum_{i=1}^K \binom{a_i}{2} + \sum_{j=1}^C \binom{b_j}{2}\right] - \left[\sum_{i=1}^K \binom{a_i}{2} \sum_{j=1}^C \binom{b_j}{2}\right] / \binom{N}{2}},
+\end{equation}
+where $n_{ij} = |u_i \cap v_j|$, $a_i = \sum_j n_{ij}$, and $b_j = \sum_i n_{ij}$ denote contingency overlaps between predicted clusters $\mathcal{U} = \{u_1, \dots, u_K\}$ and ground-truth classes $\mathcal{V} = \{v_1, \dots, v_C\}$. An ARI of $1.0$ indicates perfect agreement, $0.0$ corresponds to chance expectation under random assignment, and negative values denote recovery worse than chance.
+
+\subsection{Statistical Analysis}\label{sec:setup_stats}
+Because clustering score distributions violate normality (Section~\ref{sec:stats_normality}), we employ non-parametric tests~\citep{demsar2006statistical}:
+\begin{itemize}
+ \item \textbf{Friedman Omnibus Rank Test:} Tests the null hypothesis of equal performance among all $k$ algorithms across $N_d$ benchmark datasets: $\chi_F^2 = \frac{12 N_d}{k(k+1)} \left[\sum_{j=1}^k \bar{R}_j^2 - \frac{k(k+1)^2}{4}\right]$.
+ \item \textbf{Nemenyi Post-Hoc Test:} Controls family-wise error rate when evaluating pairwise rank differences following omnibus testing: $\text{CD} = q_\alpha \sqrt{\frac{k(k+1)}{6 N_d}}$.
+ \item \textbf{Wilcoxon Signed-Rank Test with Holm Correction:} Paired non-parametric test comparing median differences between matched seed runs, with Holm-Bonferroni step-down correction for multiple pairwise comparisons.
+ \item \textbf{Cohort-Clustered Bootstrap Intervals:} Instead of bootstrapping seeds within a single dataset, we resample entire datasets with replacement ($B = 10{,}000$ iterations) to construct 95\% confidence intervals that account for cross-study heterogeneity.
+ \item \textbf{Vargha-Delaney $A_{12}$ Effect Size:} Non-parametric probability of superiority quantifying the probability that a random run from GAC pipeline yields higher ARI than a baseline: $A_{12} = \frac{R_1 - n_1(n_1+1)/2}{n_1 n_2}$, where $A_{12} = 0.5$ denotes stochastic parity.
+ \item \textbf{Shapiro-Wilk Normality Test:} Evaluates whether per-seed ARI distributions conform to Gaussian distributions: $W = \frac{(\sum_{i=1}^n a_i x_{(i)})^2}{\sum_{i=1}^n (x_i - \bar{x})^2}$.
+\end{itemize}
+
+
+\section{Experimental Evaluation}\label{sec:evaluation}
+
+\subsection{Computational Scalability and Inductive Generalization}\label{sec:scalability}
+
+\begin{figure*}[!t]
+\centering
+\subfloat[Downstream Generalization with Oracle True Labels\label{fig:exp1_oracle}]{%
+ \includegraphics[width=0.78\textwidth]{figures/Fig4a.png}%
+}
+\\[1.0ex]
+\subfloat[Downstream Generalization with Unsupervised Pseudo-Labels\label{fig:exp1_pseudo}]{%
+ \includegraphics[width=0.78\textwidth]{figures/Fig4b.png}%
+}
+\caption{Inductive generalization performance of downstream classifiers on held-out test splits across noise dimensions.}
+\label{fig:exp1_results}
+\end{figure*}
+
+\textbf{Inductive Generalization Assessment:}
+We examined downstream predictive accuracy when training classifiers exclusively on the high-determinacy core $\mathcal{C}_{\text{core}}$ using held-out query instances (20\% split). Under modest noise levels ($D_{\text{noise}} \le 50$, Fig.~\ref{fig:exp1_oracle}), models trained on 50\% core instances match the performance of models trained on 100\% of the data. However, under heavy distractor noise ($D_{\text{noise}} \ge 1{,}000$), restricting training to core samples incurs a 5--21 percentage point deficit because effective sample size shrinks within a noise-dominated regime.
+
+Training downstream classifiers on unsupervised pseudo-labels under substantial distractor noise ($D_{\text{noise}} \ge 1{,}000$, Fig.~\ref{fig:exp1_pseudo}) causes test classification accuracy to fall to chance levels ($33.6\%$--$36.0\%$ against the $33.3\%$ theoretical expectation for $K=3$). Across four separate supervised architectures (Linear SVM, Random Forest, MLP, and $k$-NN), out-of-sample accuracy at $D_{\text{noise}} = 3{,}000$ remains around chance ($32.3\%$--$38.0\%$). This demonstrates that sample determinacy filtering cannot salvage partitions distorted by high-dimensional noise unless coordinate gating is applied beforehand.
+
+\textbf{Out-of-Sample Centroid Extension:}
+Table~\ref{tab:inductive_direct} reports out-of-sample performance for closed-form centroid mapping (Eq.~\eqref{eq:centroid_proj}) alongside alternative projection schemes across 10 random train/test splits (80\% fit, 20\% query).
+
+\input{gen/Table6.tex}
+
+Calculating inductive centroid projections scales in $O(K \cdot |\mathcal{F}_{\text{active}}|)$ time per test point, matching unweighted nearest-centroid labels on $85.0\%$--$99.2\%$ of query instances across all benchmarks (average $95.3\%$; Isolet achieves $85.0\%$, while microarray datasets range from $94.1\%$ to $99.2\%$; Table~\ref{tab:inductive_direct}). Out-of-sample ARI matches Ambient K-Means, Nystr\"om spectral out-of-sample mappings, and Random Forest surrogates, with paired bootstrap confidence intervals covering zero in all cases ($\Delta = +0.046$, 95\% CI: $[-0.031, +0.124]$ against K-Means; $\Delta = -0.023$, 95\% CI: $[-0.083, +0.033]$ against Nystr\"om; $\Delta = -0.006$, 95\% CI: $[-0.052, +0.045]$ against Random Forest). Inductive centroid projection provides a fast closed-form solution that preserves query fidelity without requiring full graph recalculation.
+
+\textbf{Scalability vs. Sample Size:}
+To test empirical runtime behavior, we scaled sample size $N$ from $500$ up to $10{,}000$ (Table~\ref{tab:exp4_timing}, Fig.~\ref{fig:exp4_n}) across 5 random seeds ($42, 101, 202, 303, 404$). We recorded clean wall-clock durations using untraced high-resolution performance timers and tracked peak heap allocations via process memory profilers. In untraced runs, GAC runtime grew from $0.836 \pm 0.096\text{ s}$ at $N=500$ to $4.354 \pm 1.252\text{ s}$ at $N=10{,}000$. This matches an empirical scaling power-law of $\beta = 0.548 \pm 0.013$ ($95\%$ seed-bootstrap CI: $[0.527, 0.568]$). In contrast, Standard Consensus runtime surged from $0.854 \pm 0.095\text{ s}$ to $11.046 \pm 2.055\text{ s}$ ($\beta = 0.851 \pm 0.010$, $95\%$ CI: $[0.834, 0.867]$), giving GAC a $2.54\times$ throughput advantage (mean per-seed speedup $2.699 \pm 0.842\times$) at $N=10{,}000$. Memory savings are even more pronounced: Standard Consensus consumed $2.61\text{ GB}$ of peak process memory at $N=10{,}000$, whereas GAC peaked at just $68.8\text{ MB}$ (a $97.4\%$ reduction). When comparing benchmarks, note that Table~\ref{tab:exp4_timing} reports synthetic mixtures with $D=200$ and $K=3$ under pure untraced execution, while Table~\ref{tab:exp5_controlled} Config~A reports $D=100$ and $K=5$ with inline memory-tracing overhead included ($5.58 \pm 1.29\text{ s}$ at $N=10{,}000$). Bipartite factorization collapses raw consensus graph storage from $762.9\text{ MB}$ to $3.05\text{ MB}$ at $N=10{,}000$ (\MemoryScalingTenKGraphReduction\ reduction, Table~\ref{tab:exp4_timing}; at $N=8{,}000$, graph memory falls from $488.3\text{ MB}$ to $2.44\text{ MB}$, a $99.5\%$ reduction). Profiling total process memory, GAC reduces footprint from $2{,}670.6\text{ MB}$ to $68.8\text{ MB}$ at $N=10{,}000$ (\MemoryScalingTenKReduction\ reduction) and from $1{,}708.8\text{ MB}$ to $61.4\text{ MB}$ at $N=8{,}000$ (\MemoryScalingEightKReduction\ reduction). Resource profiles (Fig.~\ref{fig:exp4_quad}) show that at small sample sizes ($N \le 5{,}000$), constant setup costs keep runtimes similar ($0.92\times\text{--}1.16\times$). The advantage widens rapidly as $N$ grows, reaching a $2.54\times$ speedup at $N=10{,}000$ with negligible RAM usage.
+
+\begin{figure*}[!t]
+\centering
+\subfloat[Runtime Scaling with Sample Size $N$\label{fig:exp4_n}]{%
+ \includegraphics[width=0.48\textwidth]{figures/Fig5a.png}%
+}
+\hfill
+\subfloat[Empirical Scalability Breakdown ($N$ from $200$ to $10{,}000$)\label{fig:exp4_quad}]{%
+ \includegraphics[width=0.48\textwidth]{figures/Fig5b.png}%
+}
+\caption{Empirical computational scaling and resource efficiency across sample sizes up to $N=10{,}000$.}
+\label{fig:exp4_scaling_plots}
+\end{figure*}
+
+\input{gen/Table7.tex}
+
+\textbf{Scalability at One Million Samples:}
+We examined scalability limits by evaluating GAC on synthetic Gaussian mixtures up to $N = 10^6$ observations ($D = 100, K = 5$; Table~\ref{tab:exp5_controlled}, Fig.~\ref{fig:exp5_scaling_plots}). A dense $N \times N$ consensus matrix at this scale would demand nearly $8\text{ TB}$ of RAM, making traditional consensus impossible on typical hardware.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/Fig6.png}
+\caption{Empirical scalability and memory scaling of the GAC pipeline on synthetic mixtures up to one million samples ($N=10^6$).}
+\label{fig:exp5_scaling_plots}
+\end{figure*}
+
+\input{gen/Table8.tex}
+
+Across 3 independent seeds (Table~\ref{tab:exp5_controlled}), Config A ($M=25, L=40$, $32$-bit float) processes $N=10^6$ samples in $182.64 \pm 51.01\text{ s}$ with a peak memory footprint of $3.84\text{ GB}$ (auxiliary graph memory requires $N \times L \times 4\text{ bytes} = 160.0\text{ MB}$, compared to roughly $8\text{ TB}$ for double-precision full storage). Between $10^4$ and $10^5$, scaling is sub-linear ($\beta_{10^4 \to 10^5} = 0.426 \pm 0.107$), but growth accelerates between $10^5$ and $10^6$ ($\beta_{10^5 \to 10^6} = 1.085 \pm 0.197$) as intermediate allocations expand into gigabytes, yielding an empirical exponent of $\beta = 0.755 \pm 0.074$ (seed-bootstrap 95\% CI: $[0.648, 0.841]$). Config B ($M=15, L=60$, $32$-bit float) finishes in $141.22 \pm 34.87\text{ s}$ (bipartite graph memory $240.0\text{ MB}$; local $\beta_{10^4 \to 10^5} = 0.548 \pm 0.060$, $\beta_{10^5 \to 10^6} = 1.198 \pm 0.128$, overall $\beta = 0.873 \pm 0.035$, seed-bootstrap 95\% CI: $[0.825, 0.916]$). While execution time curves upward at the largest scale due to memory bandwidth and cache contention across 100-dimensional arrays, bipartite graph factorization bypasses quadratic $O(N^2)$ memory and completes in under three minutes on a standard laptop workstation.
+
+\Needspace{4\baselineskip}
+\subsection{Exploratory Multi-Domain Evaluation (Historical 13-Dataset Baseline)}\label{sec:benchmarks_suite}
+
+To evaluate consensus clustering across diverse noise structures, sample sizes, and dimensionalities, we benchmarked 12 clustering pipelines across 13 real-world datasets spanning Biomedical Microarrays, Single-Cell / Tabular, and Text / Image domains (Table~\ref{tab:benchmark_properties}). Table~\ref{tab:benchmark_ari} presents empirical ARI results across the 3{,}000 assembled historical score records (corresponding to 1,430 unique planned model fits in primary raw archives: 30 seeds on high-$D$ cohorts, 10 seeds on others; fresh rerun partial at 892 fits), with distribution boxplots in Fig.~\ref{fig:benchmark_distributions}. Omnibus benchmark fits evaluate seeds $\{42, \dots, 71\}$ on the high-$D$ cohorts and $\{42, \dots, 51\}$ on other datasets, whereas the modular ablation and factorial experiments in Section~\ref{sec:ablation} evaluate seeds $\{0, \dots, 29\}$.
+
+\begin{figure*}[!p]
+\centering
+\caption{Empirical Adjusted Rand Index (ARI) distributions across thirteen multi-domain benchmark datasets and cross-dataset grand mean over independent random seeds (panels 7a--7n).}
+\label{fig:benchmark_distributions}
+\vspace{2pt}
+\makebox[\linewidth][c]{%
+\resizebox{1.24\linewidth}{!}{%
+\begin{tabular}{@{}ccc@{}}
+\includegraphics[width=0.33\textwidth]{figures/Fig7a.png} &
+\includegraphics[width=0.33\textwidth]{figures/Fig7b.png} &
+\includegraphics[width=0.33\textwidth]{figures/Fig7c.png} \\
+\includegraphics[width=0.33\textwidth]{figures/Fig7d.png} &
+\includegraphics[width=0.33\textwidth]{figures/Fig7e.png} &
+\includegraphics[width=0.33\textwidth]{figures/Fig7f.png} \\
+\includegraphics[width=0.33\textwidth]{figures/Fig7g.png} &
+\includegraphics[width=0.33\textwidth]{figures/Fig7h.png} &
+\includegraphics[width=0.33\textwidth]{figures/Fig7i.png} \\
+\includegraphics[width=0.33\textwidth]{figures/Fig7j.png} &
+\includegraphics[width=0.33\textwidth]{figures/Fig7k.png} &
+\includegraphics[width=0.33\textwidth]{figures/Fig7l.png} \\
+\multicolumn{3}{c}{\includegraphics[width=0.33\textwidth]{figures/Fig7m.png}\hspace{0.03\textwidth}\includegraphics[width=0.33\textwidth]{figures/Fig7n.png}} \\
+\end{tabular}%
+}}
+\end{figure*}
+\clearpage
+
+\input{gen/Table9.tex}
+
+\input{gen/Table10.tex}
+
+\textbf{Synthesis of Benchmark Findings:}
+\begin{itemize}
+ \item \textbf{High Grand Mean Driven by Two Cohorts:} While GAC pipeline attains the highest Grand Mean ARI ($0.152$), this gain is driven by large performance on Leukemia ($0.600 \pm 0.367$) and SRBCT ($0.546 \pm 0.102$). On the remaining 11 datasets, GAC pipeline averages $0.076$, trailing Standard Consensus ($0.130$), DEC ($0.129$), and K-Means ($0.124$).
+ \item \textbf{Median Performance:} Over all 13 benchmarks, the median ARI of GAC pipeline is $0.055$.
+ \item \textbf{Omnibus Rank Position:} In overall mean rank across all 13 datasets, K-Means ranks first ($\TableThreeKMeansOverallRank$), followed by Standard Consensus ($\TableThreeStdConsOverallRank$), DEC ($\TableThreeDecOverallRank$), and GAC pipeline ($\TableThreeIccVTwoOverallRank$, Rank 4). Ward ranks fifth ($\TableThreeWardOverallRank$), while the recently introduced CoHiRF obtains an average rank of $\TableThreeCohirfOverallRank$.
+ \item \textbf{Subgroup Rank in High-$D$ ($D/N > 20$):} GAC pipeline ranks first ($R = \TableThreeIccVTwoHighDRank$ exploratory, $n=6$, subgroup mean ARI $\mathbf{\FairBaselinesIccVTwoHighDMean}$), but on Prostate ($0.012$) it underperforms simple baselines ($0.043\text{--}0.049$). CoHiRF registers an average rank of $\TableThreeCohirfHighDRank$ across the high-dimensional cohorts (subgroup mean ARI $0.017$). This outcome is a direct consequence of its published design parameters ($25$ rounds, $15\%$ subspace fraction, $0.80$ unanimity threshold; Table~\ref{tab:method_parameters}): requiring strict unanimous consensus without spectral smoothing shatters the sample partition when background noise drowns out sparse biological signal.
+ \item \textbf{Underperformance on Large-$K$ and Sparse Counts:} Whenever datasets exhibit high class cardinality ($K \ge 10$) or sparse count representations, GAC consistently trails standard baselines. On Isolet ($K = 26$), GAC records $0.278 \pm 0.030$, falling well behind Standard Consensus ($0.477$), DEC ($0.468$), K-Means ($0.448$), and CoHiRF ($0.430 \pm 0.012$). On 20 Newsgroups ($K = 20$), GAC drops to $0.000 \pm 0.000$; here CoHiRF ranks first ($0.105 \pm 0.010$), followed by Standard Consensus ($0.102 \pm 0.005$), K-Means ($0.063 \pm 0.055$), and DEC ($0.008 \pm 0.003$). On Indian Pines ($K = 16$), GAC scores $0.136 \pm 0.030$ compared against $0.220 \pm 0.004$ for Standard Consensus and $0.212 \pm 0.010$ for K-Means. On Extended Yale B ($K = 38$), GAC reaches only $0.055 \pm 0.007$, trailing DEC ($0.130 \pm 0.010$) and Spectral ($0.065 \pm 0.002$). Similarly, on PBMC68k-reduced ($K = 10$), GAC obtains $0.182 \pm 0.062$, lagging Standard Consensus ($0.555 \pm 0.037$), DEC ($0.512 \pm 0.066$, K-Means at $0.494 \pm 0.034$, and CoHiRF at $0.300 \pm 0.166$). We initially suspected anchor starvation: at default $L=40$, large-$K$ problems provide fewer than two candidate anchors per true class. However, scaling the landmark budget up to $L = \max(40, 10K)$ ($L \in [160, 380]$, Table~\ref{tab:large_k_anchors}) produced an average gain of merely $+0.009$ ARI across large-$K$ benchmarks. This rules out anchor starvation as the primary bottleneck. Instead, multi-class coordinate blending (where overlapping clusters blur unimodal marginal projections) remains the most plausible mechanism (Table~\ref{tab:large_k_anchors}).
+
+\input{gen/Table11.tex}
+\end{itemize}
+
+\textbf{Comparisons Under Matched Feature Budgets:}
+To verify whether GAC's gains stem from BGSS multimodality filtering rather than arbitrary dimensionality reduction, we benchmarked K-Means and Standard Consensus against standard unsupervised feature selection techniques using identical feature allowances (Table~\ref{tab:fair_baselines}). For each cohort, Variance Filtering, PCA, and Laplacian Score received exactly $|\mathcal{F}_{\text{active}}| = \lfloor \alpha \cdot D \rfloor$ features, while Sparse K-Means estimated its sparse weights under an $L_1$ penalty constraint ($s = 1.1 + 0.5(\sqrt{D} - 1.1)$).
+
+\input{gen/Table12.tex}
+
+\paragraph{Experimental Protocol and Evaluation Modules:}
+To guarantee complete traceability and protocol adherence, all targeted evaluation modules follow pre-specified deterministic seed schedules:
+\begin{itemize}
+ \item \textbf{CoHiRF Comparative Evaluation:} Evaluated across all 13 benchmark datasets using 30 independent random seeds ($\{0, \dots, 29\}$) on the six high-$D$ cohorts ($D/N > 20$) and 10 seeds ($\{0, \dots, 9\}$) on the remaining seven cohorts (250 model fits).
+ \item \textbf{Anchor Landmark Selection:} Compares high-determinacy core anchors ($V_5$), uniform random anchors ($V_4$), K-Means centroid anchors, and balanced determinacy anchors across the six high-$D$ cohorts over 30 random seeds ($\{0, \dots, 29\}$, 720 fits).
+ \item \textbf{Feature Gating Evaluation:} Benchmarks BGSS multimodality screening against matched random feature subspace gating across the six high-$D$ cohorts over 30 random seeds ($\{0, \dots, 29\}$, 360 fits).
+ \item \textbf{Distance Metrics and Geometry Simulation:} Evaluates Euclidean, Chebyshev, and Cosine geometries across distractor dimensions $D_{\text{noise}} \in [0, 2000]$ over 5 independent random seeds ($\{42, 101, 202, 303, 404\}$).
+ \item \textbf{Large-$K$ Anchor Budget Scaling:} Evaluates default budget $L=40$ against scaled budget $L=\max(40, 10K)$ on four large-$K$ cohorts (Indian Pines, Isolet, 20 Newsgroups, Extended Yale B) over 10 random seeds ($\{42, \dots, 51\}$).
+ \item \textbf{Hyperparameter Sensitivity Grid:} Evaluates $M \in \{5, 10, 15, 25, 50\} \times L \in \{20, 40, 60, 80\}$ across the six high-$D$ cohorts over 10 random seeds ($\{42, \dots, 51\}$, 1,200 fits).
+\end{itemize}
+
+On the six high-$D$ cohorts, standard feature filters (Variance Filtering, PCA, Laplacian Score, and Sparse K-Means) yield mean ARIs between $0.032$ and $0.054$. None beat unadorned ambient K-Means ($0.051$ with $n_{\text{init}}=5$ in Table~\ref{tab:fair_baselines}, and $0.056$ with $n_{\text{init}}=1$ in Table~\ref{tab:benchmark_ari}). GAC, by contrast, reaches a subgroup mean of $\mathbf{0.217}$. This shows that univariate bimodality screening picks out subspace contrasts that variance and graph-laplacian criteria miss. To rule out simple dimensionality reduction as the cause, we tested BGSS directly against matched random subspace gating ($|\mathcal{F}_{\text{active}}| = \lfloor \alpha D \rfloor$ over 30 seeds $\{0, \dots, 29\}$). Random gating yields subgroup means of $0.047$ (bipartite) and $0.046$ (dense), matching ambient consensus ($0.046$ bipartite, $0.037$ dense). Adding BGSS multimodality gating raises bipartite consensus ARI to $0.217$, representing a net paired jump of $+0.169$ over matched random gating (95\% cohort-clustered bootstrap CI $[+0.036, +0.310]$, Wilcoxon $W = 0.0, p = 0.0312$ uncorrected for the three contrasts, $n = 6$). This gain comes almost entirely from Leukemia ($+0.398$) and SRBCT ($+0.447$). Under dense consensus, however, BGSS achieves only $0.077$, adding just $+0.031$ over random dense gating (95\% CI $[-0.062, +0.149]$, Wilcoxon $p = 1.0$) because base clusterers diverge erratically on Leukemia.
+
+\subsection{Statistical Analysis}\label{sec:statistical_eval}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/Fig8.png}
+\caption{Dem{\v s}ar Critical Difference diagram for omnibus benchmark evaluation across thirteen datasets ($\alpha = 0.05$).}
+\label{fig:exp3_cd_diagram}
+\end{figure*}
+
+Table~\ref{tab:statistical_params} reports the statistical testing parameters governing hypothesis tests, family-wise error adjustments, and bootstrap resamplings.
+
+\input{gen/Table13.tex}
+
+\textbf{Non-Parametric Omnibus Hypothesis Testing (Exploratory Historical Baseline):}
+We ran a non-parametric Friedman omnibus test across all 12 algorithms and 13 benchmarks using the 3{,}000 assembled historical score records (30 seeds on $D/N > 20$, 10 on others). Handling ties via standard fractional mid-ranks on raw mean ARIs gives:
+\begin{equation}
+ \chi_F^2 = 11.56, \quad p = \TableThreeFriedmanPValue,
+\end{equation}
+placing GAC at an overall average rank of $5.62$. Using rounded three-decimal scores yields essentially identical numbers: $\chi_F^2 = 11.54$ ($p = 0.40$, GAC rank $5.58$). In short, the Friedman test finds no statistically significant performance difference between any of the twelve clustering algorithms ($p = \TableThreeFriedmanPValue \gg 0.05$). In fact, simple single-restart K-Means holds the best overall average rank ($R = \TableThreeKMeansOverallRank$), followed by Standard Consensus ($R = \TableThreeStdConsOverallRank$), DEC ($R = \TableThreeDecOverallRank$), GAC ($R = \TableThreeIccVTwoOverallRank$), Ward ($R = \TableThreeWardOverallRank$), and CoHiRF ($R = \TableThreeCohirfOverallRank$). With a Nemenyi critical difference of $\text{CD} = \TrueNemenyiCD$ ($\alpha = 0.05$), all twelve methods fall inside a single indistinguishable equivalence band (Fig.~\ref{fig:exp3_cd_diagram}). Sophisticated consensus and deep clustering architectures show no universal edge over classical baselines across general datasets.
+
+\paragraph{Stochastic Superiority Metrics.}
+Table~\ref{tab:vargha_delaney} lists Vargha--Delaney $A_{12}$ non-parametric effect sizes, giving the exact probability that GAC scores higher than a given competitor on matched seed runs.
+
+\input{gen/Table14.tex}
+
+GAC achieves complete stochastic dominance on SRBCT ($A_{12} = 1.000$ across all ten baselines) and maintains strong advantages on Leukemia ($A_{12} \ge 0.767$). Conversely, K-Means ($A_{12} = 0.070$), Ward ($A_{12} = 0.017$), and FCM ($A_{12} = 0.000$) consistently surpass GAC on Prostate, whereas Ovarian shows near-equivalence ($A_{12} \approx 0.467$).
+
+\paragraph{Distributional Diagnostics and Seed Sensitivity.}\label{sec:stats_normality}
+Table~\ref{tab:seed_stability} breaks down the distributional properties of GAC across all 30 seeds, reporting coefficients of variation ($\text{CV} = \sigma / \mu$), Shapiro--Wilk normality statistics, and success rates.
+
+\input{gen/Table15.tex}
+
+In four of the six cancer cohorts (Colon, Leukemia, Ovarian, Prostate), per-seed scores violate Gaussian normality ($p < 10^{-4}$), confirming that non-parametric rank tests are necessary. This skewness reflects discrete seed bifurcation. On Leukemia, 22 of the 30 runs ($73.3\%$) lock onto the correct biological subspace ($\text{ARI} > 0.50$, median $0.787$), whereas the other 8 runs catch uninformative noise coordinates and fall to zero. We observe the same pattern on SRBCT, where 21 of 30 seeds ($70.0\%$) surpass $0.50$, while on the remaining four cohorts not a single seed reaches that threshold.
+
+\clearpage
+\subsection{Operational Parameter Analysis}\label{sec:param_scaling}
+We investigated model behavior across three operational dimensions:
+\begin{enumerate}
+ \item \textbf{Ensemble Size ($M$):} Testing $M \in \{5, 10, 15, 25, 50\}$ across the six high-$D$ cohorts over 10 seeds ($\{42, \dots, 51\}$) shows that mean ARI starts at $0.168\text{--}0.198$ for $M=5$, rises to $0.202\text{--}0.223$ at $M=10$, and levels off for $M \ge 15$ ($M=15$: $0.227$, $M=25$: $0.225$, $M=50$: $0.222$). Thus, modest ensemble sizes ($M \ge 15$) capture the main consensus advantages. On the 30 canonical benchmark seeds ($\{0, \dots, 29\}$), default settings ($M=25, L=40$) yield the reported benchmark mean of $0.217$.
+ \item \textbf{Anchor Budget ($L$):} While increasing landmark count $L$ enriches graph connectivity, solving the anchor Laplacian eigensystem scales cubically ($O(L^3)$). Parameter sweeps over $L \in \{20, 40, 60, 80\}$ reveal essentially flat response surfaces ($\Delta \le 0.003$ for $L \in [20, 80]$ when $M \ge 15$); $L=40$ achieves $0.225 \pm 0.128$ over 10 seeds and $0.217$ across 30 seeds, balancing speed and representation quality.
+ \item \textbf{Power-Law Scaling at Large $N$:} On synthetic scaling cohorts ($N \in [10^4, 10^6]$, Table~\ref{tab:exp5_controlled}), wall-clock time adheres to an empirical power law of $\beta = 0.755 \pm 0.074$ (95\% CI: $[0.648, 0.841]$) for Config A ($M=25, L=40$) and $\beta = 0.873 \pm 0.035$ (95\% CI: $[0.825, 0.916]$) for Config B ($M=15, L=60$). Growth is sub-linear up to $N=10^5$ ($\beta \approx 0.43\text{--}0.55$), becoming steeper past $10^5$ ($\beta \approx 1.09\text{--}1.20$) as memory traffic increases. By circumventing dense $O(N^2)$ storage, bipartite compression scales without issue to one million instances.
+\end{enumerate}
+
+
+\clearpage
+\section{Ablation Study and Modular Decomposition}\label{sec:ablation}
+
+\begin{figure*}[!t]
+\centering
+\subfloat[Ablation Variant ARI Curves\label{fig:exp2_curves}]{%
+ \includegraphics[width=0.48\textwidth]{figures/Fig9a.png}%
+}
+\hfill
+\subfloat[Dual-Regime Ablation Waterfall\label{fig:exp2_waterfall}]{%
+ \includegraphics[width=0.48\textwidth]{figures/Fig9b.png}%
+}
+\caption{Component ablation analysis and performance waterfall across variants V0 through V5 under varying noise.}
+\label{fig:exp2_results}
+\end{figure*}
+
+\subsection{Architectural Knockout Variants}\label{sec:ablation_variants}
+Table~\ref{tab:ablation_spec} defines six knockout variants (V0 through V5) to test each component's role. Fig.~\ref{fig:exp2_curves} traces recovery curves as noise dimensions expand to $D_{\text{noise}}=5{,}000$, with waterfall breakdowns in Fig.~\ref{fig:exp2_waterfall}. Table~\ref{tab:ablation_per_dataset} reports per-dataset scores across the six high-$D$ cohorts over 30 seeds.
+
+\input{gen/Table16.tex}
+
+\subsection{Per-Dataset Performance Across High-$D$ Benchmarks}\label{sec:ablation_per_dataset}
+Table~\ref{tab:ablation_per_dataset} details empirical ARI values across variants V0 through V5 across all six high-dimensional ($D/N > 20$) cohorts over 30 independent random seeds.
+
+\input{gen/Table17.tex}
+
+\subsection{Factorial Decomposition}\label{sec:exp2_knockout}
+
+\input{gen/Table18.tex}
+
+Table~\ref{tab:factorial} summarizes a $2 \times 2$ comparison of subgroup mean ARI across the six high-dimensional cohorts. Without feature gating, replacing dense consensus ($0.037$) with bipartite consensus ($0.046$) changes ARI by only $+0.009$. With BGSS gating, dense consensus reaches $0.077$ and bipartite consensus $0.217$, an interaction of $V_5 - V_2 = +0.139$ (95\% cohort-clustered bootstrap CI $[+0.007, +0.321]$; Wilcoxon $W = 3.0, p = 0.16, n = 6$), driven by Leukemia ($+0.558$) and SRBCT ($+0.213$).
+
+To separate the effect of multimodality gating from that of feature subsampling, we evaluated matched random gating (the same pool size, $\lfloor \alpha D \rfloor$, drawn at random) over the same 30 seeds. In an earlier draft of this benchmark, the random-gating baseline mistakenly cascaded BGSS filtering inside the randomly drawn feature pool rather than taking the random features unranked; correcting this control arm removed spurious signal inflation on Leukemia and SRBCT, lowering the random bipartite baseline from $0.155$ to $0.047$. Random gating gives $0.046$ under dense consensus and $0.047$ under bipartite consensus with core anchors ($0.053$ with uniform anchors), none materially above ambient consensus. Against these controls, BGSS adds $+0.169$ under bipartite consensus ($V_5$ vs. random; 95\% CI $[+0.036, +0.310]$; positive on all six cohorts, Wilcoxon $W = 0.0, p = 0.031$ uncorrected for the three comparisons, $n = 6$) and $+0.145$ with uniform anchors ($V_4$ vs. random; CI $[+0.006, +0.315]$, $p = 0.31$), but only $+0.031$ under dense consensus ($V_2$ vs. random; CI $[-0.062, +0.149]$, $p = 1.0$). The dense-consensus arm was added post hoc to complete the design. Given $n=6$ datasets, the minimum attainable two-sided Wilcoxon $p$-value is $0.031$. Without multiple-testing adjustments across the three gating contrasts, we interpret the BGSS advantage as suggestive. In particular, the $+0.169$ average gain is driven by Leukemia ($+0.398$) and SRBCT ($+0.447$), while the remaining four cohorts display minor shifts ($+0.004$ to $+0.078$).
+
+On Leukemia, BGSS feature gating causes an unexpected performance drop for dense consensus ($V_2$ vs. $V_0$). Ambient dense consensus ($V_0$) consistently achieves $+0.162$ ($29$ of $30$ seeds yielding positive scores). With BGSS gating ($V_2$), the mean score drops to $0.042$ because in $23$ of $30$ repetitions ($76.7\%$), base K-Means partitions isolate an uninformative outlier subgroup ($N = 9\text{--}16$), yielding an average ARI of $-0.044$. Only $7$ seeds ($23.3\%$) align with diagnostic pathology (mean $+0.326$). Pairing BGSS with bipartite anchor consensus and random subspace draws ($V_5$) suppresses this collapse rate from $76.7\%$ to $26.7\%$ ($8/30$ runs), with $22$ seeds exceeding $\text{ARI} > 0.50$ (reaching up to $1.000$) and elevating the cohort mean to $0.600$. On Colon and SRBCT, by contrast, BGSS dense consensus ($V_2$) remains competitive or superior against the matched \emph{dense} random arm ($+0.084$ vs. $-0.006$ on Colon, and $+0.333$ vs. $+0.055$ on SRBCT), confirming that the lower overall $V_2$ average ($0.077$) reflects the specific Leukemia collapse rather than a general failure of BGSS. Finally, determinacy-filtered anchors add no measurable benefit over random landmarks ($V_5 - V_4 = +0.019$, CI $[-0.040, +0.082]$, $p = 0.84$). Table~\ref{tab:component_contributions} documents the individual ablation contributions.
+
+\input{gen/Table19.tex}
+
+\subsection{High-Determinacy Anchor Selection Null Result}\label{sec:ablation_null}
+A notable empirical finding in Table~\ref{tab:component_contributions} is that filtering anchors by sample determinacy yields no statistically significant advantage over simple uniform random sampling. Full GAC (V5: high-determinacy core landmarks) scores a subgroup mean ARI of $\mathbf{\AblationHighDSubgroupFullIccVTwo}$, whereas V4 (uniform random landmarks without determinacy filtering) reaches $\AblationHighDSubgroupBgssRandomAnchor$. Comparing paired differences across the six cohorts gives:
+\begin{equation}
+\begin{aligned}
+ V_5 - V_4 = +0.019 \quad &(95\%\text{ Cluster Bootstrap CI: } [-0.040, +0.082], \\
+  &\text{Wilcoxon } W=9.0, p=0.84).
+\end{aligned}
+\end{equation}
+Because the 95\% bootstrap confidence interval encompasses zero ($\Delta = +0.019$, 95\% CI $[-0.040, +0.082]$, Wilcoxon $W=9.0, p=0.84$), determinacy screening offers no measurable performance edge over picking landmarks uniformly at random.
+
+To explore other landmark strategies beyond uniform sampling, we benchmarked K-Means centroids and balanced determinacy anchors across all 30 seeds ($\{0, \dots, 29\}$). On the six high-$D$ cohorts, K-Means centroid anchors and balanced determinacy anchors achieve subgroup mean ARIs of $0.124 \pm 0.198$ and $0.119 \pm 0.188$ respectively, noticeably trailing both uniform random observations (V4: $0.198 \pm 0.297$) and core anchors (V5: $0.217 \pm 0.312$). Under extreme noise ($D/N > 20$), Lloyd's iterations settle onto distorted centroids shaped by distractor coordinates, demonstrating that landmark anchors are best sampled directly from real observed points (or high-determinacy subsets) rather than synthesized through distance-based iterative clustering.
+
+\paragraph{Foundational Literature Attribution:}
+In accordance with citation best practices, the original seminal sources for all foundational comparators~\citep{macqueen1967some,arthur2007kmeans,ward1963hierarchical,bezdek1981pattern,vonluxburg2007tutorial,breiman2001random,bengio2013representation} are formally compiled in Table~\ref{tab:supp_foundations}.
+
+\input{gen/Table20.tex}
+
+\subsection{Unsupervised Feature Saliency and Interpretability Audit}\label{sec:ablation_saliency}
+To evaluate whether the feature dimensions prioritized by BGSS align with true underlying cluster structure, we conducted controlled feature recovery audits across synthetic and benchmark manifolds (Fig.~\ref{fig:bgss_saliency}) as well as clinical microarray data.
+
+In controlled evaluations (Fig.~\ref{fig:bgss_saliency}), BGSS achieves robust precision and recall in isolating informative dimensions. On the non-linear Madelon benchmark ($D=500$, $K_{\text{true}}=20$ informative features; Fig.~\ref{fig:bgss_saliency}a), Precision@$K$ remains above $0.90$ for conservative cutoffs and Recall@$K$ reaches $1.00$ at $K=35$. On an ultra-high-dimensional synthetic manifold ($D=10{,}000, D_{\text{signal}}=50$; Fig.~\ref{fig:bgss_saliency}b), BGSS filters over $9{,}900$ continuous distractor coordinates, recovering $100\%$ of signal dimensions at $K=75$. Under stress testing across expanding noise dimensions up to $D_{\text{noise}}=10{,}000$ (Fig.~\ref{fig:bgss_saliency}c), signal recall at $K=2D_{\text{sig}}$ remains stable above $0.92$, demonstrating robust coordinate pruning in extreme noise regimes.
+
+To verify whether these gains transfer to biological data, we examined gene rankings on the Leukemia microarray benchmark ($N=72, D=7{,}129$). Distractor genes center tightly around the unimodal normal expectation ($\mathbb{E}[\hat{b}_d] \approx 0.333$), whereas informative dimensions project into the upper tail ($BC > 5/9 \approx 0.556$). When cross-referenced against the top 50 supervised diagnostic marker genes established for the Leukemia cohort~\citep{golub1999molecular}, the top 1,069 features selected by BGSS ($\alpha = 0.15$) capture \AblationLeukemiaMarkerFiftyCount\ of the 50 markers (\AblationLeukemiaMarkerFiftyFraction\ overlap; detailed gene listings provided in the Supplementary Material) purely unsupervised in $O(N \cdot D)$ time. Under random feature selection, drawing 1,069 of 7,129 genes yields an expected overlap of only $1{,}069 \times (50 / 7{,}129) \approx 7.50$ markers ($15.0\%$), confirming strong statistical enrichment under a hypergeometric test ($k=27, n=1{,}069, K=50, N=7{,}129$; $p = 1.38 \times 10^{-10}$). By comparison, selecting the top 1,069 features by sample variance captures only 8 of the 50 markers ($16.0\%$; hypergeometric $p = 0.481$), performing no better than random expectation because uninformative noise coordinates exhibit substantial variance.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/Fig10.png}
+\caption{Unsupervised feature recovery audit of BGSS across controlled synthetic and benchmark manifolds. (a)~Precision@$K$ and Recall@$K$ on Madelon ($D=500, K_{\text{true}}=20$); (b)~Precision@$K$ and Recall@$K$ on synthetic manifold ($D=10{,}000, D_{\text{signal}}=50$); (c)~Signal recall degradation under increasing isotropic distractor noise dimensions $D_{\text{noise}} \in [50, 10{,}000]$ at $K = 50$ (solid circles) and $K = 100$ (dashed squares). Shaded envelopes denote standard deviation across 30 independent runs.}
+\label{fig:bgss_saliency}
+\end{figure*}
+
+
+\section{Discussion}\label{sec:discussion}\label{sec:applications}
+
+\subsection{What the Results Show}\label{sec:disc_results}
+The primary empirical finding of this work is that reproducibility under resampling does not guarantee correctness when $D \gg N$. While controlled simulations with isotropic distractor noise establish that accuracy collapses toward zero under high dimensions (accompanied by a collapse in subsample stability), evidence for stability--accuracy discordance rests on the real biomedical cohorts. There, three of the twelve evaluated methods (FCAG, FCM, FastMVC) exhibit non-degenerate discordance on at least three cohorts. The primary unconditional stability--accuracy gap averages $+0.457$ across all 72 evaluated cells (median $+0.442$; fresh re-execution; historical $+0.464$, median $+0.448$), averaging $+0.477$ across all 60 non-degenerate cells ($+0.485$ historical bootstrap), and rising to $+0.715$ (median $+0.700$) only on the outcome-selected subset of 18 cells meeting both discordance Rule~(i) and non-degeneracy Rule~(i'), whereas column-permuted null stability remains near zero. The geometric diagnostic on Prostate helps explain this breakdown: In particular, Ward linkage and K-Means split off isolated PCA outliers ($N \approx 11\text{--}14$), while graph and anchor formulations produce balanced clusters strongly correlated with the first principal component ($r = 0.77\text{--}0.86$) and overall expression magnitude ($r = -0.52\text{--}-0.59$, per-sample total signal proxy on these microarray data). Because these partitions are associated with PC1 and overall expression magnitude, they may reflect technical variance, though their origins cannot be established without batch or clinical covariates, leaving their subsample stability remarkably high despite having no connection to histological pathology.
+
+Our investigation of GAC offers a grounded view of which architectural components genuinely restore signal. Bipartite graph compression alone yields only $+0.009$ ($0.037 \to 0.046$), and random feature gating alone achieves comparable baseline performance whether paired with dense consensus ($0.046$) or bipartite consensus ($0.047$). BGSS multimodality gating raises performance substantially in combination with bipartite consensus ($+0.169$ over matched random gating, 95\% CI $[+0.036, +0.310]$, Wilcoxon $p = 0.031$ uncorrected for the three comparisons, $n = 6$), while adding only $+0.031$ under dense consensus (CI $[-0.062, +0.149]$), where the dense arm is confounded by a degenerate Leukemia result (though $V_2$ outperforms the dense random arm on Colon and SRBCT). The benefit we observe thus depends on consensus type. Determinacy-based anchor selection yields no measurable benefit ($\Delta = +0.019$, 95\% CI $[-0.040, +0.082]$). Across 13 multi-domain benchmarks, the twelve clustering methods are statistically indistinguishable (Friedman $p = 0.40, \text{CD} = 4.62$). The performance advantage of GAC is concentrated in Leukemia ($+0.398$) and SRBCT ($+0.447$), where informative coordinates exhibit detectable marginal multimodality, and BGSS recovers 27 of the 50 diagnostic Golub markers ($54.0\%$) without supervision. Where marginal multimodality is absent, as in Prostate and CNS, GAC exhibits the same stability--accuracy discordance as the baseline methods.
+
+\subsection{Recommendations for Practice}\label{sec:disc_recommendations}
+Our empirical findings suggest six concrete rules for clustering in high-dimensional domains:
+\begin{enumerate}
+    \item \textbf{Comparison With Permuted Nulls:} Do not rely on the stability measures alone; random permutation of the values within each column breaks down all cross-features dependency structures while maintaining their marginal distributions. The difference between the empirical stability and this null stability measure is much more meaningful than the stability measure alone.
+    \item \textbf{Detect Near-Singleton Clusters:} Always state the size of the smallest cluster and identify nearly singleton clusters ($< 5\%$). Such trivial solutions usually yield good stability measures ($\text{Stab} \in [0.63, 0.80]$) but no biological structure.
+    \item \textbf{Technical Partitioning Confounders:} Before concluding that an unsupervised clustering algorithm has discovered a novel disease subtype, assess whether partitions correlate with continuous non-target gradients such as overall expression magnitude (a library-size proxy in microarrays or sequencing depth in RNA-seq), batch indicators, and the first principal component.
+    \item \textbf{Cohort-Level Inference:} Seeds generated on the same data set are not independent observations. Inference procedures require resampling from cohorts through bootstrapping approaches like the clustered data set bootstrap ($B = 10{,}000$).
+    \item \textbf{Check Marginal Bimodality Prior to Filtering:} Only consider filtering marginal bimodal features if empirical bimodality scores exhibit a significant right tail. If bimodality scores remain close to the Gaussian null expectation ($\mathbb{E}[\hat{b}_d] \approx 0.333$), BGSS lacks the ability to discriminate between signal and noise and is thus unlikely to assist.
+    \item \textbf{Evaluate Seed Outcome Profiles:} Summary statistics may be misleading. In the Leukemia example, 22 out of 30 seeds produce $\text{ARI} > 0.50$ but 8 seeds degenerate completely to random chance. Summarizing by means alone obscures this binary nature; authors should always check seed outcomes individually.
+\end{enumerate}
+
+\subsection{Limitations}\label{sec:limitations}\label{sec:limits_modes}
+The following methodological and algorithmic limitations hold for our results:
+\begin{itemize}
+    \item \textbf{Cohort Size and Inferential Robustness:} Our benchmark clinical ground truth applies to $n = 6$ biological datasets. The $+0.169$ pairwise improvement of BGSS arises predominantly from Leukemia ($+0.398$) and SRBCT ($+0.447$). Since the two-sided unadjusted $p$-value of the Wilcoxon test is $0.031$, this must be considered as a generative hypothesis rather than absolute validation of universal superiority.
+    \item \textbf{Reference Labels as Approximations:} Histological class labels do not describe all the biologically relevant variation. Stable clusters on Prostate could represent real but unannotated molecular phenotypes or batch effects. Given lack of comprehensive clinical information about all the samples, the biological nature of these clusters cannot be identified.
+    \item \textbf{Fixed Defaults and Number of Clusters:} All pipelines were tested with literature defaults where $K$ corresponds to known class labels. Exhaustive optimization for particular datasets (such as optimal spectral bandwidths or training schedules for autoencoders) may boost performance for certain baselines. When estimating number of $K$ clusters from data, which is the case in unsupervised applications, gaps would become even wider.
+    \item \textbf{Scope of Subsampling Evaluation:} The stability assessment was done on stratified $80\%$ overlapping subsamples. Seed agreement in unperturbed datasets is not informative for deterministic models, and other methods of perturbations (e.g., non-overlapping subsampling or subsampling of features) will show different behavior.
+    \item \textbf{Marginal Screening Failure Modes:} BGSS does not work at all on non-linear geometry ($\text{ARI} = 0.010 \pm 0.008$ on Madelon XOR dataset), it cannot handle high cell dropout rates (e.g., $> 90\%$ zeros in PBMC68k), and performs poorly in high class number regimes ($K \ge 16$, when several classes combine in a single cluster). Increase in the number of landmarks to $L = \max(40, 10K)$ helped only by $+0.009$, which confirmed that coordinate blending is the main bottleneck.
+    \item \textbf{Hardware and Scaling Limitations:} Experimental scaling experiments made use of synthetic Gaussian data ($D = 100$). The scaling exponents measured ($\beta \approx 0.755\text{--}0.873$) indicate the influence of Python/BLAS run-time inefficiencies rather than $O(N)$ scaling upper limits, while graph memory savings ($99.6\%$) do not affect the memory needed for feature matrices.
+    \item \textbf{Timing for Protocol Modifications:} Primary performance criteria and Rules~(i)--(iii) were defined before benchmarking; the safeguard against degeneracy, Rule~(i'), was later added as a filtering criterion (Section~\ref{sec:setup_params}). Both performance tests are listed side-by-side to achieve complete transparency in the results reporting process.
+\end{itemize}
+
+\subsection{Future Work}\label{sec:disc_future}\label{sec:limits_future}
+Further work must investigate the discrepancies between stability and accuracy within large, multicenter biobanks, complete with clinical and technical registries. It may prove helpful to determine whether discordant stable clusters are caused by technical noise or disease subtypes not yet discovered. The algorithmic goals must focus on non-linear feature selection using mutual information or kernel density methods, hurdle models in two parts to account for scRNA-seq zero inflation, out-of-sample conformal prediction intervals, and software packages that include null-calibrated stability tests.
+
+\section{Conclusion}\label{sec:conclusion}
+
+Can subsample stability serve as a reliable surrogate for clustering accuracy when features vastly outnumber observations? Across six clinical cancer cohorts ($D/N > 20$), our findings show that it cannot. Multiple standard algorithms repeatedly converge onto identical sample groupings across subsamples despite showing zero correspondence with external diagnostic annotations. Unconstrained across all 72 evaluated cells, the primary stability--accuracy gap averages $+0.457$ (median $+0.442$; compared to historical $+0.464$, median $+0.448$; and $+0.477$ across the 60 non-degenerate cells), while across the outcome-selected subset of 18 cells meeting both discordance Rule~(i) and non-degeneracy Rule~(i'), the descriptive gap reaches $+0.715$ (median $+0.700$), all while column-permuted null stability remains near zero. Three of twelve evaluated algorithms (FCAG, FCM, FastMVC) meet the non-degenerate discordance criterion on three cohorts each. On Prostate, diagnostic projections reveal that these reproducible clusters are associated with PC1 and overall expression magnitude (a library-size proxy on microarray data) or extreme outliers, and may reflect technical variance, though their origin cannot be established without batch or clinical covariates.
+
+Our factorial ablation of GAC clarifies what works and what does not. Bipartite compression alone ($0.037 \to 0.046$) and random feature projections ($0.046$ dense, $0.047$ bipartite) yield no meaningful improvement over ambient consensus. Bimodality-Gated Subspace Selection adds $+0.169$ over matched random gating within bipartite consensus (95\% CI $[+0.036, +0.310]$, uncorrected Wilcoxon $p = 0.031$, $n = 6$), but provides only $+0.031$ under dense consensus (CI $[-0.062, +0.149]$), where performance is dragged down by partition collapse on Leukemia. Hence, the benefits of feature gating depend critically on the consensus architecture. Determinacy-based landmark selection offers no detectable benefit over uniform sampling ($\Delta = +0.019$, 95\% CI $[-0.040, +0.082]$). Empirical gains are concentrated in Leukemia ($+0.398$) and SRBCT ($+0.447$), where coordinate profiles exhibit clear multimodality; on the other four cohorts, performance changes are negligible ($+0.004$ to $+0.078$). Across thirteen multi-domain benchmarks, all twelve algorithms remain statistically indistinguishable under Friedman omnibus testing ($p = 0.40$). GAC underperforms on cohorts lacking marginal multimodality (Prostate, CNS), on non-linear manifolds (Madelon), and on sparse large-$K$ counts. Finally, while bipartite graph factorization cuts consensus storage by $99.6\%$ at $N = 10^4$, empirical runtimes scale sub-linearly.
+
+We conclude with three operational rules: always benchmark partition stability against column-permuted nulls and cluster-balance checks; screen unsupervised groupings against continuous technical confounders; and apply marginal feature filters only when coordinate distributions exhibit pronounced multimodality.
+
+\backmatter
+
+\bmhead{Funding}
+No external grant funding, institutional financial awards, or commercial sponsorships supported this investigation.
+
+\bmhead{Data availability}
+Research data, empirical execution artifacts, and independent verification scripts are organized under a tiered governance model conforming to upstream institutional terms, open licenses, and patient data ethics:
+\begin{itemize}
+ \item \textbf{Open-Access Benchmark Datasets (CC BY 4.0):} Sonar (UCI ID 151, DOI: 10.24432/C5T88L), Madelon (UCI ID 171, DOI: 10.24432/C5Z30F), ISOLET (UCI ID 54, DOI: 10.24432/C51G69), 20 Newsgroups (UCI ID 113, DOI: 10.24432/C5C323), and PBMC68k (10x Genomics open access) are licensed under Creative Commons Attribution 4.0 International and are directly retrievable via our automated acquisition script (\texttt{scripts/fetch\_data.py}).
+ \item \textbf{Controlled Upstream Endpoints:} The corrected 200-band Indian Pines hyperspectral scene is downloaded directly from the University of the Basque Country (UPV/EHU) Computational Intelligence Group repository (\url{http://www.ehu.eus/ccwintco/index.php/Hyperspectral_Remote_Sensing_Scenes}).
+ \item \textbf{Restricted Redistribution Benchmark:} Extended Yale Face Database B is acquired directly from the authorized distribution server using cryptographic checksum and array-structure validation (\texttt{icc.datasets.image.load\_yale\_b}), strictly conforming to Yale Center for Computational Vision and Control terms prohibiting third-party database redistribution.
+ \item \textbf{Clinical Biomedical Cohorts:} Primary gene expression profiles for Colon (OpenML 45087), SRBCT (OpenML 45101), CNS (OpenML 45086), Leukemia (OpenML 1104), Prostate (OpenML 45099), and Ovarian (OpenML 45098) are directly retrievable via the OpenML API without author redistribution.
+ \item \textbf{Confidential Reviewer Evidence Package:} Historical and fresh execution partition arrays (4{,}320 partitions), per-fit Parquet records, cohort cache archives, and reproduction scripts are deposited confidentially with the journal editorial system (DMKD Editorial Manager) under a peer-review Data Use Agreement (DUA) for independent auditability. Anonymized non-restricted evaluation artifacts will be permanently archived on Zenodo upon paper acceptance.
+\end{itemize}
+
+\bmhead{Code availability}
+Open-source research software, algorithmic implementations, unit tests, and independent arithmetic recomputation scripts are available under the MIT License at \url{https://github.com/AkashKundu114/clustering-stability-discordance} (software releases archived on Zenodo at \url{https://doi.org/10.5281/zenodo.23891237}). Reviewers can reproduce all reported cell metrics directly from acquired evidence packages using \texttt{reproduction/scripts/recompute\_saved\_stability.py} and \texttt{reproduction/scripts/recompute\_benchmark\_scores.py}.
+
+\begingroup
+\setlength{\bibsep}{0.5pt plus 0.2pt}
+\bibliography{references}
+\endgroup
+
+\end{document}

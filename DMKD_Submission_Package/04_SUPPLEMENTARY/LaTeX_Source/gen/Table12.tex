@@ -1,0 +1,22 @@
+\begin{table*}[!t]
+\caption{Matched-feature-budget benchmark comparison across high-dimensional cohorts.}
+
+\label{tab:fair_baselines}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\textbf{Dataset} & \textbf{KM All} & \textbf{KM VarFilt} & \textbf{KM PCA} & \textbf{KM LapScore} & \textbf{Sparse KM} & \textbf{StdCons All} & \textbf{StdCons VarFilt} & \textbf{StdCons PCA} & \textbf{GAC} \\
+\midrule
+CNS & $-0.001 \pm 0.015$ & $-0.015 \pm 0.018$ & $-0.004 \pm 0.015$ & $-0.042 \pm 0.007$ & $-0.023 \pm 0.019$ & $-0.025 \pm 0.020$ & $-0.026 \pm 0.016$ & $-0.028 \pm 0.018$ & $+0.021 \pm 0.022$ \\
+Colon & $-0.011 \pm 0.012$ & $-0.016 \pm 0.006$ & $-0.009 \pm 0.013$ & $-0.016 \pm 0.002$ & $+0.016 \pm 0.073$ & $-0.013 \pm 0.015$ & $-0.010 \pm 0.012$ & $-0.010 \pm 0.016$ & $\mathbf{+0.072 \pm 0.110}$ \\
+Leukemia & $+0.200 \pm 0.055$ & $+0.210 \pm 0.057$ & $+0.215 \pm 0.054$ & $+0.211 \pm 0.000$ & $+0.117 \pm 0.106$ & $+0.162 \pm 0.064$ & $+0.139 \pm 0.043$ & $+0.171 \pm 0.063$ & $\mathbf{+0.600 \pm 0.367}$ \\
+Ovarian & $+0.009 \pm 0.001$ & $-0.000 \pm 0.000$ & $+0.010 \pm 0.001$ & $+0.001 \pm 0.001$ & $+0.001 \pm 0.003$ & $+0.009 \pm 0.001$ & $-0.000 \pm 0.001$ & $+0.008 \pm 0.003$ & $+0.050 \pm 0.139$ \\
+Prostate & $+0.049 \pm 0.000$ & $+0.048 \pm 0.005$ & $+0.049 \pm 0.000$ & $+0.049 \pm 0.000$ & $+0.030 \pm 0.021$ & $+0.049 \pm 0.002$ & $+0.049 \pm 0.000$ & $+0.049 \pm 0.002$ & $+0.012 \pm 0.013$ \\
+SRBCT & $+0.058 \pm 0.035$ & $+0.052 \pm 0.028$ & $+0.066 \pm 0.038$ & $+0.042 \pm 0.002$ & $+0.165 \pm 0.128$ & $+0.042 \pm 0.012$ & $+0.039 \pm 0.008$ & $+0.041 \pm 0.014$ & $\mathbf{+0.546 \pm 0.102}$ \\
+\midrule
+\textbf{Mean ARI} & $0.051$ & $0.046$ & $0.054$ & $0.041$ & $0.051$ & $0.037$ & $0.032$ & $0.038$ & $\mathbf{0.217}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

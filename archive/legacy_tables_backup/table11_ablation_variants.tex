@@ -1,0 +1,21 @@
+\begin{table*}[!t]
+\caption{Empirical ARI Across Ablation Variants V0--V5 on High-$D$ Cohorts (Mean $\pm$ SD Across 30 Seeds)}
+\label{tab:ablation_per_dataset}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Dataset} & \shortstack{\textbf{V0}\\\textbf{StdCons}} & \shortstack{\textbf{V1}\\\textbf{BGSS+KM}} & \shortstack{\textbf{V2}\\\textbf{BGSS+Std}} & \shortstack{\textbf{V3}\\\textbf{Anchors}} & \shortstack{\textbf{V4}\\\textbf{BGSS+Rand}} & \shortstack{\textbf{V5}\\\textbf{GAC}} \\
+\midrule
+CNS & $-0.025 \pm 0.020$ & $-0.040 \pm 0.015$ & $-0.032 \pm 0.020$ & $-0.017 \pm 0.020$ & $+0.001 \pm 0.005$ & $+0.021 \pm 0.022$ \\
+Colon & $-0.013 \pm 0.015$ & $+0.081 \pm 0.000$ & $\mathbf{+0.084 \pm 0.008}$ & $-0.003 \pm 0.017$ & $+0.081 \pm 0.094$ & $+0.072 \pm 0.110$ \\
+Leukemia & $+0.162 \pm 0.064$ & $-0.017 \pm 0.134$ & $+0.042 \pm 0.164$ & $+0.155 \pm 0.082$ & $+0.444 \pm 0.390$ & $\mathbf{+0.600 \pm 0.367}$ \\
+Ovarian & $+0.009 \pm 0.001$ & $-0.014 \pm 0.004$ & $-0.004 \pm 0.005$ & $+0.023 \pm 0.009$ & $-0.011 \pm 0.003$ & $+0.050 \pm 0.139$ \\
+Prostate & $+0.049 \pm 0.002$ & $+0.023 \pm 0.003$ & $+0.040 \pm 0.000$ & $+0.019 \pm 0.022$ & $+0.036 \pm 0.008$ & $+0.012 \pm 0.013$ \\
+SRBCT & $+0.042 \pm 0.012$ & $+0.386 \pm 0.121$ & $+0.333 \pm 0.124$ & $+0.101 \pm 0.044$ & $\mathbf{+0.637 \pm 0.114}$ & $+0.546 \pm 0.102$ \\
+\midrule
+\textbf{Subgroup Mean} & $0.037$ & $0.070$ & $0.077$ & $0.046$ & $0.198$ & $\mathbf{0.217}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

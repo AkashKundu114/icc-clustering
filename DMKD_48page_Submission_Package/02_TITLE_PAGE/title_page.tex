@@ -1,0 +1,35 @@
+\documentclass[pdflatex,sn-basic]{sn-jnl}
+\usepackage{amsmath}
+\usepackage{graphicx}
+
+\gdef\orcidlogo{\unskip\hspace{2pt}\raisebox{-0.1ex}{\includegraphics[height=1.3ex]{Orcidlogo}}\hspace{1pt}}
+
+\begin{document}
+
+\title[Feature-Gated Bipartite Consensus Under Noise]{Stability, Accuracy, and Feature-Gated Bipartite Consensus Under Noise}
+
+%% Author information
+\author*[1]{\fnm{Kalyan Kumar} \sur{Das}\orcid{https://orcid.org/0009-0004-8333-8900}}\email{kalyan.biltu@gmail.com}
+
+\author[1]{\fnm{Akash} \sur{Kundu}\orcid{https://orcid.org/0009-0003-8246-7316}}\email{akashkundu1152@gmail.com}
+
+\author[2]{\fnm{Anirban} \sur{Mukhopadhyay}\orcid{https://orcid.org/0000-0001-8128-3521}}\email{anirban@klyuniv.ac.in}
+
+\affil*[1]{\orgdiv{Department of Computer Science and Engineering}, \orgname{Techno India University}, \orgaddress{\street{Sector V}, \city{Kolkata}, \state{West Bengal}, \country{India}}}
+
+\affil[2]{\orgdiv{Department of Computer Science and Engineering}, \orgname{University of Kalyani}, \orgaddress{\city{Kalyani, Nadia}, \state{West Bengal}, \country{India}}}
+
+\abstract{Subsample stability is widely assumed to establish clustering reliability, yet in high-dimensional biomedical data where the number of features $D$ far exceeds the number of samples $N$ ($D \gg N$), empirical evidence linking resampling reproducibility to external diagnostic validity remains scarce. Across six clinical cancer cohorts (feature-to-sample ratio $D/N > 20$, 30 stratified 80\% subsamples across 12 algorithms, 62{,}640 pairwise evaluations across real and column-permuted null modes, and 2{,}160 external ARI measurements), we conduct a systematic audit of cluster stability against biological ground truth. We conclude that cluster stability in high dimensions should never be reported in isolation, requiring routine calibration against column-shuffled nulls, partition-balance screens, and continuous technical confounders.}
+
+\keywords{Cluster stability, Consensus clustering, Ensemble learning, Bipartite anchor graphs, Feature gating}
+
+\let\newpage\relax
+\let\clearpage\relax
+\maketitle
+
+\section*{Declarations}
+
+\subsection*{Funding}
+No external grant funding, institutional financial awards, or commercial sponsorships supported this investigation.
+
+\end{document}

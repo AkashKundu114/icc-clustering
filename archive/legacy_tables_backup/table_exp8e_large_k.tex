@@ -1,0 +1,19 @@
+\begin{table*}[!t]
+\caption{Per-Dataset Impact of Large-$K$ Anchor Budget Scaling ($L = \max(40, 10K)$ vs. Default $L=40$)}
+\label{tab:large_k_anchors}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Dataset} & \textbf{Classes ($K$)} & \textbf{Scaled Budget ($L=10K$)} & \textbf{Default $L=40$ ARI} & \textbf{Scaled $L=10K$ ARI} & \textbf{Paired Gain ($\Delta$)} \\
+\midrule
+Indian Pines & $16$ & $160$ & $0.154 \pm 0.021$ & $0.167 \pm 0.023$ & $+0.014$ \\
+Isolet & $26$ & $260$ & $0.293 \pm 0.015$ & $0.303 \pm 0.016$ & $+0.010$ \\
+20 Newsgroups & $20$ & $200$ & $0.0002 \pm 0.0002$ & $0.0001 \pm 0.0001$ & $-0.00004$ \\
+Extended Yale B & $38$ & $380$ & $0.046 \pm 0.011$ & $0.060 \pm 0.012$ & $+0.014$ \\
+\midrule
+\textbf{Macro Average} & -- & -- & $\mathbf{0.123 \pm 0.111}$ & $\mathbf{0.132 \pm 0.113}$ & $\mathbf{+0.009}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

@@ -1,0 +1,21 @@
+\begin{table*}[!t]
+\caption{Empirical Adjusted Rand Index (ARI) on Held-Out Test Splits ($20\%$, Mean $\pm$ Standard Deviation Across 10 Canonical Seeds)}
+\label{tab:inductive_direct}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Dataset} & \textbf{Ambient KM} & \textbf{GAC Centroid} & \textbf{Nearest Centroid} & \textbf{Random Forest} & \textbf{Nystr\"om Ext.} & \textbf{Agreement (\%)} \\
+\midrule
+CNS & $\mathbf{+0.071 \pm 0.221}$ & $-0.004 \pm 0.101$ & $-0.008 \pm 0.105$ & $+0.003 \pm 0.146$ & $-0.008 \pm 0.105$ & $99.2\%$ \\
+Colon & $-0.038 \pm 0.048$ & $+0.082 \pm 0.169$ & $+0.098 \pm 0.176$ & $+0.060 \pm 0.132$ & $\mathbf{+0.108 \pm 0.212}$ & $99.2\%$ \\
+Leukemia & $+0.146 \pm 0.104$ & $+0.257 \pm 0.314$ & $+0.216 \pm 0.291$ & $+0.266 \pm 0.361$ & $\mathbf{+0.296 \pm 0.335}$ & $97.3\%$ \\
+Ovarian & $+0.004 \pm 0.042$ & $-0.008 \pm 0.038$ & $+0.006 \pm 0.081$ & $+0.044 \pm 0.107$ & $+0.017 \pm 0.107$ & $96.9\%$ \\
+SRBCT & $+0.033 \pm 0.134$ & $+0.221 \pm 0.120$ & $+0.253 \pm 0.134$ & $+0.318 \pm 0.216$ & $\mathbf{+0.367 \pm 0.221}$ & $94.1\%$ \\
+Isolet & $\mathbf{+0.466 \pm 0.033}$ & $+0.408 \pm 0.028$ & $+0.409 \pm 0.022$ & $+0.302 \pm 0.022$ & $+0.315 \pm 0.018$ & $85.0\%$ \\
+\midrule
+\textbf{Mean} & $+0.114 \pm 0.184$ & $+0.159 \pm 0.165$ & $+0.162 \pm 0.161$ & $+0.165 \pm 0.144$ & $\mathbf{+0.183 \pm 0.164}$ & $95.3\%$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

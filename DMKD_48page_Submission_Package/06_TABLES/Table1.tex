@@ -1,0 +1,26 @@
+\begin{table*}[!t]
+\caption{Architectural classification of related and evaluated clustering methods and their dimensional noise handling mechanisms.}
+
+\label{tab:taxonomy_comparison}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Method} & \textbf{Feature Gating} & \textbf{Core Filtering} & \textbf{Inductive} & \textbf{Aux. Mem.} & \textbf{High-$D$ Noise} \\
+\midrule
+Standard Consensus~\citep{fred2005combining,monti2003consensus} & None & None & No & $O(N^2)$ & Susceptible \\
+Core-Halo Consensus~\citep{li2019clustering} & None & Stability Core & No & $O(N^2)$ & Susceptible \\
+FCAG~\citep{nie2024fast} & None & K-Means Anchors & No & $O(NL)$ & Susceptible \\
+FastMVC~\citep{huang2023fastmvc} & None & K-Means Anchors & No & $O(NL)$ & Susceptible \\
+DEC~\citep{xie2016unsupervised} & Latent AE & None & Neural Net & $O(N \cdot d)$ & Moderate \\
+Sparse K-Means$^\dagger$~\citep{witten2010framework} & $L_1$ Penalty & None & Centroid & $O(N \cdot D)$ & Filtered \\
+CoHiRF~\citep{belucci2025cohirf} & Random Subspaces & Unanimous Comp. & Projection & $O(N_{\text{rep}}^2)$ & Resilient \\
+YACHT$^\dagger$~\citep{xu2025yacht} & None & Dynamic Anchors & No & $O(NL)$ & Susceptible \\
+RANGE$^\dagger$~\citep{xu2026range} & None & Decoupled Anchors & No & $O(NL)$ & Outlier-Robust \\
+Ungated Anchor Consensus (Legacy) & Ambient Random & None & No & $O(N^2)$ & Susceptible \\
+\textbf{GAC (Case Study)} & \textbf{BGSS} & \textbf{Core Anchors} & \textbf{Centroid} & $\mathbf{O(NL)}$ & \textbf{Gated Subspace} \\
+\bottomrule
+\multicolumn{6}{@{}l}{\footnotesize $^\dagger$Not included in the primary 12-method benchmark evaluation (evaluated in matched-budget ablations or related anchor literature).}
+\end{tabular}%
+}
+\end{table*}

@@ -1,0 +1,20 @@
+\begin{table*}[!t]
+\caption{Architectural specification of ablation variants V0 through V5.}
+
+\label{tab:ablation_spec}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Variant} & \textbf{BGSS Gating} & \textbf{Consensus Type} & \textbf{Anchor Graph} & \textbf{Core Cert.} \\
+\midrule
+V0 (Std Cons) & No & \textbf{Yes} (Dense) & No & No \\
+V1 (BGSS+KMeans) & \textbf{Yes} & No (Single Model) & No & No \\
+V2 (BGSS+StdCons) & \textbf{Yes} & \textbf{Yes} (Dense) & No & No \\
+V3 (Anchors Only) & No & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} \\
+V4 (BGSS+RandAnc) & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} & No \\
+V5 (Full GAC Pipeline) & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} & \textbf{Yes} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

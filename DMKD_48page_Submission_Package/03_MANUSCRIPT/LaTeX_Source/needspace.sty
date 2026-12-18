@@ -1,0 +1,25 @@
+%% needspace.sty
+%% Copyright 2003 Peter R. Wilson
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{needspace}[2003/02/18 v1.3d Reserve page space]
+
+\newcommand{\needspace}[1]{%
+  \begingroup
+  \setlength{\dimen@}{#1}%
+  \vskip\z@\@plus\dimen@
+  \penalty -100\vskip\z@\@plus -\dimen@
+  \vskip\dimen@
+  \penalty 9999
+  \vskip -\dimen@
+  \penalty 9999
+  \endgroup}
+
+\newcommand{\Needspace}[1]{%
+  \par \penalty-100\begingroup
+  \dimen@#1\relax
+  \dimen@ii\pagegoal \advance\dimen@ii-\pagetotal
+  \ifdim \dimen@>\dimen@ii
+    \break
+  \fi\endgroup}
+
+\endinput

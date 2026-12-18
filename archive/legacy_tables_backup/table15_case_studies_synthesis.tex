@@ -1,0 +1,27 @@
+\begin{table*}[!t]
+\caption{Empirical Synthesis Across Real-World Application Case Studies}
+\label{tab:case_studies_synthesis}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllp{5.5cm}p{5.5cm}@{}}
+\toprule
+\textbf{Application Domain} & \textbf{Evaluation Cohort} & \textbf{Data Regime} & \textbf{Primary Metric} & \textbf{Operational Advantage} & \textbf{Empirical Boundary / Failure Mode} \\
+\midrule
+\textbf{Translational Oncology} & Leukemia, SRBCT, & $N \le 102$ & ARI, Marker & Strong subtype recovery under sharp & High seed sensitivity ($22/30$ informative \\
+\textbf{Microarray Subtyping}   & Prostate, Colon  & $D \ge 2{,}000$ & Overlap (\%) & marginal separation (Leukemia $0.600$, & seeds on Leukemia); near-zero ARI on \\
+(Section~\ref{sec:app_oncology})&                  & ($D/N > 20$) & & SRBCT $0.546$); captures $27/50$ ($54.0\%$) & weak-signal cohorts (Prostate $0.012$). \\
+                                &                  &              & & Golub markers unsupervised in $O(ND)$. & Not clinically actionable without validation. \\
+\addlinespace
+\textbf{Single-Cell Genomics}   & PBMC68k-reduced, & $N \in [700, 10^6]$ & Memory (MB), & Bypasses quadratic $O(N^2)$ memory: & Zero-inflation ($\ge 90\%$ dropouts) inflates \\
+\textbf{Feasibility (scRNA-seq)}& Extreme Scale    & $D \in [100, 765]$ & Runtime (s) & graph memory is $160\text{--}240\text{ MB}$ & sample kurtosis, ranking uninformative \\
+(Section~\ref{sec:app_scrna})   & Synthetic Cohort &              & & at $N = 10^6$ (vs.\ $\approx 8\text{ TB}$ dense). & dropouts; ARI collapses ($0.182 \pm 0.062$ vs.\ \\
+                                &                  &              & & Scales to $1\text{M}$ cells in $141.2\text{--}182.6\text{ s}$. & $0.555 \pm 0.037$ for StdCons, $0.494$ for KM). \\
+\addlinespace
+\textbf{High-Throughput}        & 6-Cohort Held-Out& $N \in [60, 7{,}797]$ & Query Time, & Closed-form centroid lookup executes & Inductive test ARI not statistically \\
+\textbf{Point-of-Care}          & Splits (80\% Train, & $D \in [617, 15{,}154]$ & Label Agree. & in $< 0.01\text{ ms}$/query ($O(K |\mathcal{F}_{\text{active}}|)$); & superior to Ambient KM, Nystr\"om, or RF \\
+\textbf{Inductive Projection}   & 20\% Test)       &              & (\%)         & $94.1\%$--$99.2\%$ (mean $95.3\%$) agreement & ($\Delta = +0.046$, 95\% CI spans zero). \\
+(Section~\ref{sec:app_poc})     &                  &              & & with full unweighted nearest-centroid. & Purely computational acceleration. \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

@@ -1,0 +1,25 @@
+\begin{table*}[!t]
+\caption{Taxonomy of evaluated clustering methods and their high-dimensional noise mechanisms.}
+
+\label{tab:taxonomy_comparison}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Method} & \textbf{Feature Gating} & \textbf{Core Filtering} & \textbf{Inductive} & \textbf{Aux. Mem.} & \textbf{High-$D$ Noise} \\
+\midrule
+Standard Consensus & None & None & No & $O(N^2)$ & Susceptible \\
+Core-Halo Consensus & None & Stability Core & No & $O(N^2)$ & Susceptible \\
+FCAG & None & K-Means Anchors & No & $O(NL)$ & Susceptible \\
+FastMVC & None & K-Means Anchors & No & $O(NL)$ & Susceptible \\
+DEC & Latent AE & None & Neural Net & $O(N \cdot d)$ & Moderate \\
+Sparse K-Means & $L_1$ Penalty & None & Centroid & $O(N \cdot D)$ & Filtered \\
+CoHiRF & Random Subspaces & Unanimous Comp. & Projection & $O(N_{\text{rep}}^2)$ & Resilient \\
+YACHT & None & Dynamic Anchors & No & $O(NL)$ & Susceptible \\
+RANGE & None & Decoupled Anchors & No & $O(NL)$ & Outlier-Robust \\
+Ungated Anchor Consensus (Legacy) & Ambient Random & None & No & $O(N^2)$ & Susceptible \\
+\textbf{GAC (Case Study)} & \textbf{BGSS} & \textbf{Core Anchors} & \textbf{Centroid} & $\mathbf{O(NL)}$ & \textbf{Gated Subspace} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

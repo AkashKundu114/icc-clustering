@@ -1,0 +1,28 @@
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+\usepackage{amsmath}
+
+\begin{document}
+
+\title[Stability Without Validity in High-Dimensional Clustering]{Stability Without Validity: An Empirical Audit of High-Dimensional Consensus Clustering in Biomedical Cohorts}
+
+%% Author information
+\author*[1]{\fnm{Akash} \sur{Kundu}\orcid{https://orcid.org/0009-0003-8246-7316}}\email{akashkundu1152@gmail.com}
+
+\author[1]{\fnm{Kalyan Kumar} \sur{Das}\orcid{https://orcid.org/0009-0004-8333-8900}}\email{kalyan.biltu@gmail.com}
+
+\author[2]{\fnm{Anirban} \sur{Mukhopadhyay}\orcid{https://orcid.org/0000-0001-8128-3521}}\email{anirban@klyuniv.ac.in}
+
+\affil*[1]{\orgdiv{Department of Computer Science and Engineering}, \orgname{Techno India University}, \orgaddress{\street{Sector V}, \city{Kolkata}, \state{West Bengal}, \country{India}}}
+
+\affil[2]{\orgdiv{Department of Computer Science and Engineering}, \orgname{University of Kalyani}, \orgaddress{\city{Kalyani, Nadia}, \state{West Bengal}, \country{India}}}
+
+\abstract{Subsample stability is widely assumed to establish clustering reliability, yet in high-dimensional biomedical data where the number of features $D$ far exceeds the number of samples $N$ ($D \gg N$), empirical evidence linking resampling reproducibility to external diagnostic validity remains scarce. Across six clinical cancer cohorts (feature-to-sample ratio $D/N > 20$, 30 stratified 80\% subsamples across 12 algorithms, 62{,}640 pairwise evaluations across real and column-permuted null modes, and 2{,}160 external ARI measurements), we conduct a systematic audit of cluster stability against biological ground truth. Across all 72 evaluated method--cohort cells, unconstrained grand mean subsample stability is $0.510$ while external accuracy collapses to $0.053$ (mean discordance gap $+0.457$, median $+0.442$), demonstrating that reproducibility under resampling does not guarantee recovery of clinical reference classes. In 60 non-degenerate cells passing an exploratory cluster-balance screen (Rule~i'), 18 cells exhibit severe discordance ($\text{Stab} \ge 0.50$, $\text{Acc} \le 0.05$), with subset stability averaging $0.719$ against external accuracy of $0.004$ (descriptive subset gap $+0.715$). Column-permuted null stability remains negligible ($\approx 0.007$), proving that this stability reflects authentic sample-space concentration rather than permutation noise; on Prostate, forensic projections reveal that these stable clusters track continuous technical artifacts (first principal component, $r = 0.77\text{--}0.86$, and library sequencing depth, $r = -0.52\text{--}-0.59$) rather than pathology. Using an experimental ensembling framework (GAC) to dissect potential remedies, marginal bimodality gating provides cohort-specific gains on multimodal cohorts (Leukemia, SRBCT) but fails on diffuse manifolds (Prostate, CNS) and does not survive multiplicity correction across benchmarks (Friedman omnibus $p = 0.40$; Holm-adjusted $p = 0.093$ for gating gains). We conclude that cluster stability in high dimensions should never be reported in isolation, requiring routine calibration against column-shuffled nulls, partition-balance screens, and continuous technical confounders.}
+
+\keywords{Cluster stability, Consensus clustering, Ensemble learning, Bipartite anchor graphs, Feature gating}
+
+\section*{Declarations}
+
+\subsection*{Funding}
+No external grant funding, institutional financial awards, or commercial sponsorships supported this investigation.
+
+\end{document}

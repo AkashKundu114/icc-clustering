@@ -1,0 +1,192 @@
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+\raggedbottom
+
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{mathrsfs}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\usepackage{subfig}
+
+\input{numbers.tex}
+
+\gdef\orcidlogo{\unskip\hspace{2pt}\raisebox{-0.1ex}{\includegraphics[height=1.3ex]{Orcidlogo}}\hspace{1pt}}
+
+\hypersetup{
+  pdftitle={Supplementary Information: Stability Without Validity: An Empirical Audit of High-Dimensional Consensus Clustering in Biomedical Cohorts},
+  pdfkeywords={cluster stability, consensus clustering, supplementary information, benchmark suite, algorithmic scaling.}
+}
+
+\begin{document}
+
+\title[Supplementary Information: Stability Without Validity]{Supplementary Information for:\\ Stability Without Validity: An Empirical Audit of High-Dimensional Consensus Clustering in Biomedical Cohorts}
+
+\author*[1]{\fnm{Akash} \sur{Kundu}\orcid{https://orcid.org/0009-0003-8246-7316}}\email{akashkundu1152@gmail.com}
+\author[1]{\fnm{Kalyan Kumar} \sur{Das}\orcid{https://orcid.org/0009-0004-8333-8900}}\email{kalyan.biltu@gmail.com}
+\author[2]{\fnm{Anirban} \sur{Mukhopadhyay}\orcid{https://orcid.org/0000-0001-8128-3521}}\email{anirban@klyuniv.ac.in}
+
+\affil*[1]{\orgdiv{Department of Computer Science and Engineering}, \orgname{Techno India University}, \orgaddress{\street{Sector V}, \city{Kolkata}, \state{West Bengal}, \country{India}}}
+\affil[2]{\orgdiv{Department of Computer Science and Engineering}, \orgname{University of Kalyani}, \orgaddress{\city{Kalyani, Nadia}, \state{West Bengal}, \country{India}}}
+
+\abstract{This document provides the Electronic Supplementary Material (ESM) accompanying the manuscript \emph{``Stability Without Validity: An Empirical Audit of High-Dimensional Consensus Clustering in Biomedical Cohorts''}. It compiles: (Section~S1) empirical computational scalability and resource profiles on synthetic Gaussian mixtures up to one million samples ($N = 10^6$); (Section~S2) out-of-sample inductive centroid projections and classifier generalization across distractor dimensions; (Section~S3) complete 13-dataset multi-domain benchmark galleries, distribution boxplots, effect sizes, and operational parameter sweeps; (Section~S4) architectural knockout ablations and unsupervised biological feature saliency audits on oncological marker sets; and (Section~S5) complete raw 72-cell metric traceability tables.}
+
+\maketitle
+
+\setcounter{table}{0}
+\renewcommand{\thetable}{S\arabic{table}}
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\section{Section S1: Empirical Computational Scalability and Scaling to $N = 10^6$}\label{sec:supp_scalability}
+
+To characterize empirical runtime and auxiliary memory consumption during consensus aggregation, we evaluated GAC against Standard Consensus~\citep{monti2003consensus} on synthetic Gaussian mixtures ($D = 200, K = 3$ and $D = 100, K = 5$) across sample sizes spanning $N \in [500, 10{,}000]$ (Table~\ref{tab:supp_exp4_timing}, Fig.~\ref{fig:supp_exp4_scaling_plots}) and extreme scale up to $N = 10^6$ observations (Table~\ref{tab:supp_exp5_controlled}, Fig.~\ref{fig:supp_exp5_scaling_plots}).
+
+\begin{figure*}[!t]
+\centering
+\subfloat[Runtime Scaling with Sample Size $N$\label{fig:supp_exp4_n}]{%
+ \includegraphics[width=0.48\textwidth]{figures/Fig5a.png}%
+}
+\hfill
+\subfloat[Empirical Scalability Breakdown ($N$ from $200$ to $10{,}000$)\label{fig:supp_exp4_quad}]{%
+ \includegraphics[width=0.48\textwidth]{figures/Fig5b.png}%
+}
+\caption{Empirical computational scaling and resource efficiency across sample sizes up to $N=10{,}000$.}
+\label{fig:supp_exp4_scaling_plots}
+\end{figure*}
+
+\input{gen/Table7.tex}
+\label{tab:supp_exp4_timing}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/Fig6.png}
+\caption{Empirical scalability and memory scaling of the GAC pipeline on synthetic mixtures up to one million samples ($N=10^6$).}
+\label{fig:supp_exp5_scaling_plots}
+\end{figure*}
+
+\input{gen/Table8.tex}
+\label{tab:supp_exp5_controlled}
+
+A dense $N \times N$ co-association matrix at $N = 10^6$ requires approximately $8\text{ TB}$ of double-precision memory, exceeding single-node workstation capacity. In contrast, the bipartite landmark matrix $B \in [0, 1]^{N \times L}$ ($L=40$) requires $160.0\text{ MB}$, executing in $182.64 \pm 51.01\text{ s}$ with peak process RAM under $4\text{ GB}$ (Table~\ref{tab:supp_exp5_controlled}).
+
+\clearpage
+\section{Section S2: Out-of-Sample Inductive Generalization and Centroid Projections}\label{sec:supp_inductive}
+
+Standard consensus clustering is transductive, requiring full graph re-estimation to allocate unseen test instances. Here we benchmark out-of-sample mapping via closed-form determinacy-weighted centroid projections (Eq.~\eqref{eq:centroid_proj} in the main text) across 10 random train/test splits (80\% fit, 20\% query; Table~\ref{tab:supp_inductive_direct}, Fig.~\ref{fig:supp_exp1_results}).
+
+\begin{figure*}[!t]
+\centering
+\subfloat[Downstream Generalization with Oracle True Labels\label{fig:supp_exp1_oracle}]{%
+ \includegraphics[width=0.78\textwidth]{figures/Fig4a.png}%
+}
+\\[1.0ex]
+\subfloat[Downstream Generalization with Unsupervised Pseudo-Labels\label{fig:supp_exp1_pseudo}]{%
+ \includegraphics[width=0.78\textwidth]{figures/Fig4b.png}%
+}
+\caption{Inductive generalization performance of downstream classifiers on held-out test splits across noise dimensions.}
+\label{fig:supp_exp1_results}
+\end{figure*}
+
+\input{gen/Table6.tex}
+\label{tab:supp_inductive_direct}
+
+As reported in Table~\ref{tab:supp_inductive_direct}, inductive centroid projection scales in $O(K \cdot |\mathcal{F}_{\text{active}}|)$ time per query sample, matching unweighted nearest-centroid labels on $85.0\%$--$99.2\%$ of query instances across all benchmarks (average $95.3\%$). Out-of-sample ARI matches Ambient K-Means, Nystr\"om spectral extensions, and Random Forest surrogates, with paired bootstrap confidence intervals encompassing zero in all cases ($\Delta = +0.046$, 95\% CI: $[-0.031, +0.124]$ against K-Means; $\Delta = -0.023$, 95\% CI: $[-0.083, +0.033]$ against Nystr\"om; $\Delta = -0.006$, 95\% CI: $[-0.052, +0.045]$ against Random Forest).
+
+\clearpage
+\section{Section S3: Multi-Domain 13-Dataset Benchmark Diagnostic Suite}\label{sec:supp_benchmark_suite}
+
+To evaluate consensus performance beyond biomedical microarrays, 12 clustering pipelines were tested across 13 diverse benchmarks spanning text, image, and single-cell domains.
+
+\begin{figure*}[!p]
+\centering
+\caption{Empirical Adjusted Rand Index (ARI) distributions across thirteen multi-domain benchmark datasets and cross-dataset grand mean over independent random seeds (panels 7a--7n).}
+\label{fig:supp_benchmark_distributions}
+\vspace{2pt}
+\makebox[\linewidth][c]{%
+\resizebox{1.24\linewidth}{!}{%
+\begin{tabular}{@{}ccc@{}}
+\includegraphics[width=0.33\textwidth]{figures/Fig7a.png} &
+\includegraphics[width=0.33\textwidth]{figures/Fig7b.png} &
+\includegraphics[width=0.33\textwidth]{figures/Fig7c.png} \\
+\includegraphics[width=0.33\textwidth]{figures/Fig7d.png} &
+\includegraphics[width=0.33\textwidth]{figures/Fig7e.png} &
+\includegraphics[width=0.33\textwidth]{figures/Fig7f.png} \\
+\includegraphics[width=0.33\textwidth]{figures/Fig7g.png} &
+\includegraphics[width=0.33\textwidth]{figures/Fig7h.png} &
+\includegraphics[width=0.33\textwidth]{figures/Fig7i.png} \\
+\includegraphics[width=0.33\textwidth]{figures/Fig7j.png} &
+\includegraphics[width=0.33\textwidth]{figures/Fig7k.png} &
+\includegraphics[width=0.33\textwidth]{figures/Fig7l.png} \\
+\multicolumn{3}{c}{\includegraphics[width=0.33\textwidth]{figures/Fig7m.png}\hspace{0.03\textwidth}\includegraphics[width=0.33\textwidth]{figures/Fig7n.png}} \\
+\end{tabular}%
+}}
+\end{figure*}
+\clearpage
+
+\input{gen/Table9.tex}
+\label{tab:supp_benchmark_ari}
+
+\input{gen/Table10.tex}
+\label{tab:supp_vargha_delaney_full}
+
+\input{gen/Table11.tex}
+\label{tab:supp_seed_stability_full}
+
+\input{gen/Table12.tex}
+\label{tab:supp_matched_feature_budget}
+
+\input{gen/Table13.tex}
+\label{tab:supp_statistical_params}
+
+\input{gen/Table14.tex}
+\label{tab:supp_vargha_delaney_subset}
+
+\input{gen/Table15.tex}
+\label{tab:supp_seed_diagnostics}
+
+\clearpage
+\section{Section S4: Architectural Knockout Ablations and Biological Feature Saliency}\label{sec:supp_ablation_saliency}
+
+\begin{figure*}[!t]
+\centering
+\subfloat[Ablation Variant ARI Curves\label{fig:supp_exp2_curves}]{%
+ \includegraphics[width=0.48\textwidth]{figures/Fig9a.png}%
+}
+\hfill
+\subfloat[Dual-Regime Ablation Waterfall\label{fig:supp_exp2_waterfall}]{%
+ \includegraphics[width=0.48\textwidth]{figures/Fig9b.png}%
+}
+\caption{Component ablation analysis and performance waterfall across variants V0 through V5 under varying noise.}
+\label{fig:supp_exp2_results}
+\end{figure*}
+
+\input{gen/Table16.tex}
+\label{tab:supp_ablation_spec}
+
+\input{gen/Table17.tex}
+\label{tab:supp_ablation_per_dataset}
+
+\input{gen/Table20.tex}
+\label{tab:supp_foundations}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/Fig10.png}
+\caption{BGSS diagnostic marker recovery and expression heatmap on the Leukemia cohort ($N=72, D=7{,}129$).}
+\label{fig:supp_bgss_saliency}
+\end{figure*}
+
+\clearpage
+\section{Section S5: Traceability and Protocol Manifests}\label{sec:supp_traceability}
+
+All raw 72-cell partition arrays, per-fit execution Parquet logs, and preprocessed cohort matrices are archived in the Confidential Reviewer Evidence Package deposited with DMKD Editorial Manager under peer-review DUA. Table~\ref{tab:supp_recomputed_metrics} summarizes the verified cell-level stability and accuracy metrics reproduced via \texttt{recompute\_saved\_stability.py}.
+
+\bibliography{references}
+
+\end{document}

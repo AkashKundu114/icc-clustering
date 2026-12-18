@@ -1,0 +1,18 @@
+\begin{table*}[!t]
+\caption{Empirical Scalability of the GAC Pipeline to 1 Million Samples ($D=100, K=5$, \texttt{float32} Precision, 3 Independent Seeds). Config A corresponds to the default parameter budget ($M=25, L=40$), while Config B evaluates an anchor-expanded configuration ($M=15, L=60$).}
+\label{tab:exp5_controlled}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rcccccc@{}}
+\toprule
+\textbf{Sample Size} & \multicolumn{3}{c}{\textbf{Config A ($M=25, L=40$)}} & \multicolumn{3}{c}{\textbf{Config B ($M=15, L=60$)}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+$N$ & \textbf{Time (s)} & \textbf{RAM (MB)} & \textbf{ARI} & \textbf{Time (s)} & \textbf{RAM (MB)} & \textbf{ARI} \\
+\midrule
+$10{,}000$ & $5.58 \pm 1.29$ & $64.6$ & $0.275 \pm 0.128$ & $2.48 \pm 0.18$ & $57.1$ & $0.208 \pm 0.067$ \\
+$100{,}000$ & $14.92 \pm 4.03$ & $393.2$ & $0.368 \pm 0.202$ & $8.77 \pm 0.89$ & $397.7$ & $0.345 \pm 0.181$ \\
+$1{,}000{,}000$ & $182.64 \pm 51.01$ & $3836.8$ & $0.371 \pm 0.205$ & $141.22 \pm 34.87$ & $3909.9$ & $0.362 \pm 0.197$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

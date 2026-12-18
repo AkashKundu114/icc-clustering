@@ -1,0 +1,36 @@
+\begin{table*}[!t]
+\caption{Geometric Contrast and Clustering Collapse Across Distance Geometries Under Distractor Noise ($N=200, K=2, 5\text{ Random Seeds}$)}
+\label{tab:distance_geometries}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\textbf{Noise Dim. ($D_{\text{noise}}$)} & \textbf{Distance Geometry} & \textbf{Separation Ratio ($\rho_{\text{sep}}$)} & \textbf{Distance Contrast ($C$)} & \textbf{K-Means ARI} & \textbf{Agglomerative ARI} & \textbf{Spectral ARI} \\
+\midrule
+\multirow{3}{*}{$D_{\text{noise}} = 0$} & Euclidean ($L_2$) & $2.466 \pm 0.138$ & $456.4 \pm 154.3$ & $0.914 \pm 0.043$ & $0.887 \pm 0.052$ & $0.914 \pm 0.043$ \\
+ & Chebyshev ($L_\infty$) & $2.604 \pm 0.156$ & $542.1 \pm 234.4$ & $0.914 \pm 0.043$ & $0.884 \pm 0.054$ & $0.918 \pm 0.041$ \\
+ & Cosine & $6.379 \pm 1.170$ & $>10^6$ & $0.914 \pm 0.043$ & $0.892 \pm 0.049$ & $0.918 \pm 0.041$ \\
+\midrule
+\multirow{3}{*}{$D_{\text{noise}} = 50$} & Euclidean ($L_2$) & $1.076 \pm 0.005$ & $1.303 \pm 0.098$ & $0.891 \pm 0.051$ & $0.632 \pm 0.114$ & $0.847 \pm 0.068$ \\
+ & Chebyshev ($L_\infty$) & $1.244 \pm 0.016$ & $3.855 \pm 0.368$ & $0.891 \pm 0.051$ & $0.684 \pm 0.098$ & $0.910 \pm 0.042$ \\
+ & Cosine & $1.157 \pm 0.011$ & $2.569 \pm 0.273$ & $0.891 \pm 0.051$ & $0.686 \pm 0.095$ & $0.899 \pm 0.046$ \\
+\midrule
+\multirow{3}{*}{$D_{\text{noise}} = 200$} & Euclidean ($L_2$) & $1.020 \pm 0.001$ & $0.499 \pm 0.019$ & $0.816 \pm 0.082$ & $0.396 \pm 0.128$ & $0.657 \pm 0.145$ \\
+ & Chebyshev ($L_\infty$) & $1.127 \pm 0.012$ & $2.317 \pm 0.241$ & $0.816 \pm 0.082$ & $0.430 \pm 0.112$ & $0.857 \pm 0.062$ \\
+ & Cosine & $1.041 \pm 0.003$ & $0.804 \pm 0.067$ & $0.816 \pm 0.082$ & $0.456 \pm 0.108$ & $0.858 \pm 0.059$ \\
+\midrule
+\multirow{3}{*}{$D_{\text{noise}} = 500$} & Euclidean ($L_2$) & $1.008 \pm 0.001$ & $0.279 \pm 0.004$ & $0.177 \pm 0.092$ & $0.204 \pm 0.085$ & $0.179 \pm 0.088$ \\
+ & Chebyshev ($L_\infty$) & $1.079 \pm 0.007$ & $1.869 \pm 0.187$ & $0.177 \pm 0.092$ & $0.247 \pm 0.091$ & $0.757 \pm 0.076$ \\
+ & Cosine & $1.017 \pm 0.001$ & $0.449 \pm 0.017$ & $0.177 \pm 0.092$ & $0.264 \pm 0.089$ & $0.701 \pm 0.081$ \\
+\midrule
+\multirow{3}{*}{$D_{\text{noise}} = 1{,}000$} & Euclidean ($L_2$) & $1.004 \pm 0.000$ & $0.204 \pm 0.020$ & $0.050 \pm 0.038$ & $0.099 \pm 0.045$ & $0.001 \pm 0.002$ \\
+ & Chebyshev ($L_\infty$) & $1.055 \pm 0.006$ & $1.550 \pm 0.199$ & $0.050 \pm 0.038$ & $0.154 \pm 0.062$ & $0.581 \pm 0.094$ \\
+ & Cosine & $1.008 \pm 0.001$ & $0.293 \pm 0.011$ & $0.050 \pm 0.038$ & $0.093 \pm 0.041$ & $0.574 \pm 0.088$ \\
+\midrule
+\multirow{3}{*}{$D_{\text{noise}} = 2{,}000$} & Euclidean ($L_2$) & $1.002 \pm 0.000$ & $0.131 \pm 0.012$ & $0.019 \pm 0.018$ & $0.006 \pm 0.008$ & $0.004 \pm 0.005$ \\
+ & Chebyshev ($L_\infty$) & $1.039 \pm 0.005$ & $1.341 \pm 0.190$ & $0.019 \pm 0.018$ & $0.142 \pm 0.058$ & $\mathbf{0.597 \pm 0.091}$ \\
+ & Cosine & $1.004 \pm 0.000$ & $0.188 \pm 0.007$ & $0.019 \pm 0.018$ & $0.015 \pm 0.012$ & $0.308 \pm 0.072$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

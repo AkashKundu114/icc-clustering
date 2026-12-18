@@ -1,0 +1,36 @@
+\begin{table*}[!t]
+\caption{Hyperparameter configurations and operational settings across evaluated clustering methods.}
+
+\label{tab:method_parameters}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llp{5.2cm}p{4.2cm}@{}}
+\toprule
+\textbf{Category} & \textbf{Algorithm} & \textbf{Key Hyperparameters and Settings} & \textbf{Operational Role} \\
+\midrule
+\multirow{4}{*}{\textbf{Evaluated Pipeline}} & \multirow{4}{*}{\textbf{GAC}} & Ensemble size $M = 25$; Anchor budget $L = 40$ & Bipartite consensus dimension \\
+  & & Active pool fraction $\alpha = 0.15$; Core threshold $\tau_{\text{core}} = 0.50$ & BGSS multimodality candidate pool \\
+  & & Base clusterers: K-Means on random subspaces $\mathcal{F}_m \subset \mathcal{F}_{\text{active}}$ & Generates partition diversity \\
+  & & Out-of-sample: Stability-weighted centroid projection (Eq.~\eqref{eq:centroid_proj}) & $O(K \cdot |\mathcal{F}_{\text{active}}|)$ inductive mapping \\
+\midrule
+\multirow{4}{*}{\textbf{Classical}} & K-Means & $n\text{\_clusters} = K$, $n\text{\_init} = 10$, $max\text{\_iter} = 300$, k-means++ init & Standard centroid benchmark \\
+  & Ward & $n\text{\_clusters} = K$, $\text{linkage} = \text{'ward'}$, Euclidean affinity & Hierarchical agglomeration \\
+  & FCM & Fuzzifier $m = 2.0$, $max\text{\_iter} = 300$, $\text{tolerance} = 10^{-5}$ & Soft membership baseline \\
+  & Spectral Clustering & $n\text{\_clusters} = K$, $k$-NN affinity ($k = 10$), normalized Laplacian & Graph Laplacian partitioning \\
+\midrule
+\multirow{4}{*}{\textbf{Ensemble}} & Standard Consensus & $M = 25$ base K-Means, random subspaces, full $N \times N$ matrix $S$ & Average-linkage dense consensus \\
+  & Core-Halo Cons. & $M = 25$, core threshold $\tau = 0.50$, core hierarchical clustering & Sample stability-based core partitioning \\
+  & FCAG & $L = 40$ anchors generated via K-Means, bipartite co-association & Scalable bipartite transfer cut \\
+  & FastMVC & $L = 40$ anchor prototypes, multi-view bipartite formulation & Scalable anchor graph consensus \\
+  & Ungated Anchor Consensus (Legacy) & $M = 25$, unguided ambient random subspaces, dense consensus & Baseline without BGSS gating \\
+\midrule
+\textbf{Deep} & DEC & Pretraining 200 epochs, refinement 100 epochs, batch size 256, lr 0.001 & Autoencoder feature learning \\
+\midrule
+\multirow{4}{*}{\textbf{Matched-Budget}} & Sparse K-Means & Unsupervised $L_1$ bound $s = 1.1 + 0.5(\sqrt{D} - 1.1)$, $max\_iter = 8$ & Lasso-penalized feature weighting \\
+\multirow{4}{*}{\textbf{Baselines}} & PCA + K-Means / StdCons & Top components matched to $|\mathcal{F}_{\text{active}}|$, followed by clustering & Linear orthogonal projection \\
+  & VarFilt + K-Means / StdCons & Top variance features matched to $|\mathcal{F}_{\text{active}}|$, followed by clustering & Unsupervised variance screening \\
+  & LapScore + K-Means & Top features ranked by graph Laplacian score matched to $|\mathcal{F}_{\text{active}}|$ & Graph-based locality preservation \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

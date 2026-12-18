@@ -1,0 +1,21 @@
+\begin{table*}[!t]
+\caption{Statistical testing configurations and hypothesis testing parameters.}
+
+\label{tab:statistical_params}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Testing Dimension} & \textbf{Configuration / Setting} & \textbf{Methodological Standard} \\
+\midrule
+Significance Threshold & $\alpha = 0.05$ (two-sided) & Standard scientific null threshold \\
+Family-Wise Error Control & Holm-Bonferroni step-down (benchmark pairwise tests) & Strong control of FWER \\
+Bootstrap Resamples & $B = 10{,}000$ iterations & Dataset-clustered non-parametric bootstrap \\
+Omnibus Rank Test & Friedman test (average ranks for ties) & Global equivalence test \\
+Post-Hoc Critical Difference & Nemenyi test ($CD = \TrueNemenyiCD$) & Omnibus rank comparison \\
+Effect Size Formulation & Vargha-Delaney $A_{12} \in [0, 1]$ & Probability of stochastic superiority \\
+Normality Goodness-of-Fit & Shapiro-Wilk test on per-seed ARI & Validates non-parametric test selection \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

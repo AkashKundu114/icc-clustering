@@ -1,0 +1,20 @@
+\begin{table*}[!t]
+\caption{Computational runtime and peak memory consumption across sample sizes up to $N=10{,}000$.}
+
+\label{tab:exp4_timing}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rcccccccc@{}}
+\toprule
+\textbf{Sample Size $N$} & \textbf{Dense Graph} & \textbf{GAC Graph} & \textbf{Dense Peak RAM} & \textbf{GAC Peak RAM} & \textbf{Dense Time (s)} & \textbf{GAC Time (s)} & \textbf{Speedup (Dense/GAC)} & \textbf{Local $\beta_{\text{local}}$} \\
+\midrule
+$500$ & $1.91\text{ MB}$ & $0.15\text{ MB}$ & $6.7\text{ MB}$ & $3.1\text{ MB}$ & $0.854 \pm 0.095$ & $0.836 \pm 0.096$ & $1.030 \pm 0.165$ & --- \\
+$1{,}000$ & $7.63\text{ MB}$ & $0.31\text{ MB}$ & $26.8\text{ MB}$ & $6.1\text{ MB}$ & $0.999 \pm 0.198$ & $1.081 \pm 0.084$ & $0.923 \pm 0.166$ & $0.371$ \\
+$2{,}000$ & $30.52\text{ MB}$ & $0.61\text{ MB}$ & $106.8\text{ MB}$ & $12.2\text{ MB}$ & $1.627 \pm 0.245$ & $1.725 \pm 0.177$ & $0.959 \pm 0.231$ & $0.674$ \\
+$5{,}000$ & $190.73\text{ MB}$ & $1.53\text{ MB}$ & $667.5\text{ MB}$ & $50.4\text{ MB}$ & $3.477 \pm 0.405$ & $3.065 \pm 0.415$ & $1.158 \pm 0.261$ & $0.627$ \\
+$8{,}000$ & $488.28\text{ MB}$ & $2.44\text{ MB}$ & $1.67\text{ GB}$ & $61.4\text{ MB}$ & $7.019 \pm 1.115$ & $3.276 \pm 0.978$ & $2.448 \pm 1.323$ & $0.142$ \\
+$10{,}000$ & $762.94\text{ MB}$ & $3.05\text{ MB}$ & $2.61\text{ GB}$ & $68.8\text{ MB}$ & $11.046 \pm 2.055$ & $4.354 \pm 1.252$ & $2.699 \pm 0.842$ & $1.275$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

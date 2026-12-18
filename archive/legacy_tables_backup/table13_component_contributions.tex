@@ -1,0 +1,19 @@
+\begin{table*}[!t]
+\caption{Component Contributions and Paired Impact Relative to Full GAC Pipeline ($V_5$)}
+\label{tab:component_contributions}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Ablation Knockout Step} & \textbf{Subgroup ARI} & \textbf{Paired Impact ($V_5 - V_x$)} & \textbf{95\% Cluster Bootstrap CI} \\
+\midrule
+Full GAC Pipeline ($V_5$) & $0.217$ & $Baseline$ & [Reference] \\
+Remove BGSS Gating ($V_5 \to V_3$) & $0.046$ & $\Delta = +0.171$ & $[+0.026, +0.315]$ \\
+Remove Bipartite Graph ($V_5 \to V_2$) & $0.077$ & $V_5 - V_2 = +0.139$ & $[+0.007, +0.321]$ \\
+Remove Ensembling ($V_5 \to V_1$) & $0.070$ & $\Delta = +0.147$ & $[+0.015, +0.343]$ \\
+Remove Anchor Cert. ($V_5 \to V_4$) & $0.198$ & $\Delta = +0.019$ & $[-0.039, +0.082]$ \\
+Remove All Modules ($V_5 \to V_0$) & $0.037$ & $\Delta = +0.180$ & $[+0.023, +0.346]$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

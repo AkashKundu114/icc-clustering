@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this software or empirical data, please cite both the paper and the software repository."
+title: "CSD: Clustering Stability-Accuracy Discordance in High-Dimensional Biomedical Data"
+version: 1.0.0-rc2
+date-released: 2026-11-07
+repository-code: "https://github.com/AkashKundu114/clustering-stability-discordance"
+license: MIT
+authors:
+  - family-names: "Kundu"
+    given-names: "Akash"
+    affiliation: "Techno India University"
+    orcid: "https://orcid.org/0009-0003-8246-7316"
+  - family-names: "Das"
+    given-names: "Kalyan Kumar"
+    affiliation: "Techno India University"
+    orcid: "https://orcid.org/0009-0004-8333-8900"
+  - family-names: "Mukhopadhyay"
+    given-names: "Anirban"
+    affiliation: "University of Kalyani"
+    orcid: "https://orcid.org/0000-0001-8128-3521"
+preferred-citation:
+  type: article
+  title: "Stability, Accuracy, and Feature-Gated Bipartite Consensus Under Noise"
+  authors:
+    - family-names: "Kundu"
+      given-names: "Akash"
+      affiliation: "Techno India University"
+      orcid: "https://orcid.org/0009-0003-8246-7316"
+    - family-names: "Das"
+      given-names: "Kalyan Kumar"
+      affiliation: "Techno India University"
+      orcid: "https://orcid.org/0009-0004-8333-8900"
+    - family-names: "Mukhopadhyay"
+      given-names: "Anirban"
+      affiliation: "University of Kalyani"
+      orcid: "https://orcid.org/0000-0001-8128-3521"
+  year: 2026
